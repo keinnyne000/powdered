@@ -67,7 +67,19 @@ namespace Game.Core
         /// Used by EnemySpawnSystem to spawn enemies + know when a spawner data goes out of scope
         /// </summary>
         public readonly Dictionary<EnemySpawner, EnemySpawnerData> EnemySpawners = new();
-        public float TimeOfLastSpawn = float.NegativeInfinity;
+
+        /// <summary>
+        /// Number of the current/most recent wave (1-based). 0 = no wave spawned yet.
+        /// </summary>
+        public readonly Observable<int> CurrentWave = new(0);
+        /// <summary>
+        /// True while a wave's enemies are alive. False during the intermission between waves.
+        /// </summary>
+        public bool WaveActive;
+        /// <summary>
+        /// Seconds spent in the current intermission. Reset when a wave is cleared.
+        /// </summary>
+        public float WaveIntermissionTimer;
 
         /// <summary>
         /// A list of every enemy in the scene, sorted by enemy type

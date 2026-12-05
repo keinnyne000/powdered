@@ -5,11 +5,15 @@ using UnityEngine;
 namespace Game.Core.Enemies
 {
     /// <summary>
-    /// In-scene representation of an EnemySpawner
+    /// In-scene representation of an EnemySpawner.
+    /// Defines a flat XZ rectangle (centred on this transform, rotated with it) that enemies spawn within.
     /// </summary>
     public class EnemySpawner : MonoBehaviour
     {
-        public GameObject SpawnPoint => spawnPoint;
+        /// <summary>
+        /// Local-space XZ size of the spawn area.
+        /// </summary>
+        public Vector2 AreaSize => areaSize;
         /// <summary>
         /// List of currently instantiated Spawner objects, auto-managed by this class.
         /// </summary>
@@ -17,7 +21,8 @@ namespace Game.Core.Enemies
         public static event Action<EnemySpawner> OnNewSpawner;
         public static event Action<EnemySpawner> OnSpawnerDestroyed;
         
-        [SerializeField] private GameObject spawnPoint;
+        [Tooltip("Local XZ size of the spawn area. Must be at least 2x the group scatter radius on each axis")]
+        [SerializeField] private Vector2 areaSize = new(10f, 10f);
 
         private void Awake()
         {
@@ -29,6 +34,13 @@ namespace Game.Core.Enemies
         {
             Objects.Remove(this);
             OnSpawnerDestroyed?.Invoke(this);
+        }
+
+        private void OnDrawGizmos()
+        {
+            Gizmos.color = Color.red;
+            Gizmos.matrix = transform.localToWorldMatrix;
+            Gizmos.DrawWireCube(Vector3.zero, new Vector3(areaSize.x, 0.1f, areaSize.y));
         }
     }
     

@@ -79,8 +79,10 @@ namespace Game.Core.Systems
             // foreach (var p in _state.Projectiles) Object.Destroy(p.Visual);
             // _state.Projectiles.Clear();
  
-            // Give the player a full spawn interval before the next enemy shows up
-            _state.TimeOfLastSpawn = Time.time;
+            // Restart from wave 1, with a full intermission before it spawns
+            _state.CurrentWave.Value = 0;
+            _state.WaveActive = false;
+            _state.WaveIntermissionTimer = 0f;
         }
     }
 }
