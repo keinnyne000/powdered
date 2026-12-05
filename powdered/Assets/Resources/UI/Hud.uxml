@@ -1,0 +1,21 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="Hud.uss" />
+    <ui:VisualElement name="hud-root" class="hud-root" picking-mode="Ignore">
+        <ui:VisualElement name="counters" class="hud-counters" picking-mode="Ignore">
+            <ui:VisualElement class="hud-counter" picking-mode="Ignore">
+                <ui:Label text="KILLS" class="hud-counter__caption" picking-mode="Ignore" />
+                <ui:Label name="kill-count" text="0" class="hud-counter__value" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:VisualElement class="hud-counter" picking-mode="Ignore">
+                <ui:Label text="PARTS" class="hud-counter__caption" picking-mode="Ignore" />
+                <ui:Label name="gun-part-count" text="0" class="hud-counter__value" picking-mode="Ignore" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="health" class="hud-health" picking-mode="Ignore">
+            <ui:Label name="health-label" text="100" class="hud-health__label" picking-mode="Ignore" />
+            <ui:VisualElement name="health-track" class="hud-health__track" picking-mode="Ignore">
+                <ui:VisualElement name="health-fill" class="hud-health__fill" picking-mode="Ignore" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

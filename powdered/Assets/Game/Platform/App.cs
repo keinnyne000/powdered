@@ -22,6 +22,11 @@ namespace Game.Platform
         /// <param name="system"></param>
         public void Register(ISimulationSystem system) => _simulation.Add(system);
 
+        /// <summary>
+        /// Registers an IPresentationSystem to be called each LateUpdate in order in which it was registered
+        /// </summary>
+        public void Register(IPresentationSystem system) => _presentation.Add(system);
+
         private void Awake()
         {
             DontDestroyOnLoad(this.gameObject);

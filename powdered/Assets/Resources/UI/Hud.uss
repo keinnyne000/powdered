@@ -1,0 +1,78 @@
+/* In-game HUD. Reference resolution 1920x1080 (see GamePanelSettings). */
+
+.hud-root {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    padding: 40px;
+}
+
+/* Counters: top-right */
+.hud-counters {
+    position: absolute;
+    top: 40px;
+    right: 40px;
+    flex-direction: row;
+}
+
+.hud-counter {
+    align-items: flex-end;
+    margin-left: 40px;
+}
+
+.hud-counter__caption {
+    font-size: 18px;
+    color: rgba(255, 255, 255, 0.7);
+    -unity-font-style: bold;
+    letter-spacing: 4px;
+    padding: 0;
+    margin: 0;
+}
+
+.hud-counter__value {
+    font-size: 48px;
+    color: rgb(255, 255, 255);
+    -unity-font-style: bold;
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: rgb(0, 0, 0);
+    padding: 0;
+    margin: 0;
+}
+
+/* Health: bottom-left */
+.hud-health {
+    position: absolute;
+    left: 40px;
+    bottom: 40px;
+    width: 420px;
+}
+
+.hud-health__label {
+    font-size: 36px;
+    color: rgb(255, 255, 255);
+    -unity-font-style: bold;
+    -unity-text-outline-width: 1px;
+    -unity-text-outline-color: rgb(0, 0, 0);
+    padding: 0;
+    margin: 0 0 6px 0;
+}
+
+.hud-health__track {
+    height: 20px;
+    background-color: rgba(0, 0, 0, 0.6);
+    border-width: 3px;
+    border-color: rgb(0, 0, 0);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.hud-health__fill {
+    height: 100%;
+    width: 100%;
+    background-color: rgb(230, 70, 60);
+    transition-property: width;
+    transition-duration: 0.15s;
+    transition-timing-function: ease-out;
+}

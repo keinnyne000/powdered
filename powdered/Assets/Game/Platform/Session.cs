@@ -50,6 +50,10 @@ namespace Game.Platform
             app.Register(new EnemyVisualsSystem(State, config));
             // Upgrades
             app.Register(new GunPartRewardSystem(State, config));
+
+            // Presentation
+            var hudRoot = UiDocumentFactory.Create("UI/Hud", app.transform);
+            app.Register(new HudPresentationSystem(State, hudRoot));
         }
 
         public void RequestRestart()
