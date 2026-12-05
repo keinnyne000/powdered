@@ -12,7 +12,7 @@ namespace Game.Core.Systems
         readonly IInputSource _input;
         readonly AudioSource _audio;
 
-        public GunSystem(GameState state, IInputSource input, GunBehavior gun)
+        public GunSystem(GameState state, IInputSource input, GunDefinition gun)
         {
             _input = input;
             
@@ -47,7 +47,7 @@ namespace Game.Core.Systems
             if (_state.CurrentGun.FireSound != null)
                 _audio.PlayOneShot(_state.CurrentGun.FireSound, _state.CurrentGun.FireVolume);
 
-            var shot = new ShootGameAction(camera.transform.position, camera.transform.forward);
+            var shot = new ShootGameAction(_state.CurrentGun, camera.transform.position, camera.transform.forward);
             shot.Trigger(_state);
 
             // Set after the shot so Fire Rate gun parts can speed it up

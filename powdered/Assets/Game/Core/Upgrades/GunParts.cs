@@ -51,6 +51,16 @@ namespace Game.Core.Guns
             () => new Modifier("GunPart-HeavyRounds")
                 .Register<ShootGameAction>((shot, state) => shot.BonusDamage += 5f));
 
-        public static readonly IReadOnlyList<GunPart> All = new[] { FireRate, ComboPower, HeavyRounds };
+        // Matches the old built-in recoil (10 force on the test gun, applied twice per shot)
+        public const float RecoilForce = 20f;
+
+        public static readonly GunPart Recoil = new(
+            "Recoil",
+            "Each shot pushes you away from where you aim",
+            () => new Modifier("GunPart-Recoil")
+                .Register<ShootGameAction>((shot, state) =>
+                    new PlayerKnockbackAction(-shot.Direction.normalized * RecoilForce).Trigger(state)));
+
+        public static readonly IReadOnlyList<GunPart> All = new[] { FireRate, ComboPower, HeavyRounds, Recoil };
     }
 }

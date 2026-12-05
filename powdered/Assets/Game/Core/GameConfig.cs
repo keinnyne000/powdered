@@ -17,7 +17,7 @@ namespace Game.Core
     {
         // Private fields, protects settings from being accidentally changed at runtime
         [SerializeField] private GameObject playerPrefab;
-        [SerializeField] private GunBehavior startingGun;
+        [SerializeField] private GunDefinition startingGun;
         [SerializeField] private LevelData levelData;
 
         [Header("Enemies")]
@@ -46,7 +46,7 @@ namespace Game.Core
 
         // This pattern exposes a read only method to get each field
         public GameObject PlayerPrefab => playerPrefab;
-        public GunBehavior StartingGun => startingGun;
+        public GunDefinition StartingGun => startingGun;
         public LevelData LevelData => levelData;
         public float HealthRegenDelay => healthRegenDelay;
         public float HealthRegenPerSecond => healthRegenPerSecond;

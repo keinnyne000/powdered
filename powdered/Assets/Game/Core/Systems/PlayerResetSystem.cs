@@ -51,6 +51,7 @@ namespace Game.Core.Systems
             // Kill leftover momentum so you don't respawn still falling at full speed
             _state.moveDirection = Vector3.zero;
             _state.knockbackVelocity = Vector3.zero;
+            _state.PendingKnockback = Vector3.zero;
             _state.jumped = false;
         }
  

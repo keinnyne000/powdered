@@ -1,54 +1,80 @@
 using Game.Core.Guns;
+using Game.Core.Projectiles;
 using UnityEngine;
 
 namespace Game.Core.Systems
 {
     /// <summary>
-    /// Moves enemy projectiles in a straight line, damages the player on hit,
-    /// and removes projectiles that hit something or run out of time
+    /// Spawns queued projectiles, moves every projectile (player and enemy) in a straight line,
+    /// triggers ProjectileHitAction on hit, and removes projectiles that hit something or run out of time
     /// </summary>
     public class ProjectileSystem : ISimulationSystem
     {
         readonly GameState _state;
-        readonly DroneConfig _cfg;
 
-        public ProjectileSystem(GameState state, GameConfig config)
+        public ProjectileSystem(GameState state)
         {
             _state = state;
-            _cfg = config.DroneConfig;
         }
 
         public void Tick(float dt)
         {
+            SpawnQueued();
+
             // Loop backwards so projectiles can be removed while looping
             for (int i = _state.Projectiles.Count - 1; i >= 0; i--)
             {
                 var p = _state.Projectiles[i];
                 p.TimeLeft -= dt;
 
-                if (p.Visual == null || p.TimeLeft <= 0f)
+                if (p.TimeLeft <= 0f)
                 {
                     Remove(i);
                     continue;
                 }
 
-                Vector3 pos = p.Visual.transform.position;
                 float step = p.Speed * dt;
 
-                // Sweep a sphere along this frame's movement so fast projectiles can't skip through things
-                if (Physics.SphereCast(pos, p.Radius, p.Direction, out RaycastHit hit, step,
-                        _cfg.projectileHitMask, QueryTriggerInteraction.Ignore))
+                // Cast along this frame's movement so fast projectiles can't skip through things
+                if (Cast(p, step, out RaycastHit hit))
                 {
-                    if (_state.playerTransform != null && hit.collider.transform.IsChildOf(_state.playerTransform))
-                        new EnemyHitPlayerAction(p.Damage).Trigger(_state);
+                    var hitAction = new ProjectileHitAction(p, hit);
+                    hitAction.Trigger(_state);
 
-                    Remove(i);
-                    continue;
+                    if (hitAction.Destroy)
+                    {
+                        Remove(i);
+                        continue;
+                    }
                 }
 
                 // Straight line, same direction every frame
-                p.Visual.transform.position = pos + p.Direction * step;
+                p.Position += p.Direction * step;
+                if (p.Visual != null)
+                    p.Visual.transform.position = p.Position;
             }
+        }
+
+        void SpawnQueued()
+        {
+            foreach (var request in _state.ProjectileSpawnRequests)
+            {
+                GameObject visual = request.Prefab != null
+                    ? Object.Instantiate(request.Prefab, request.Origin, Quaternion.LookRotation(request.Direction))
+                    : null;
+                _state.Projectiles.Add(new Projectile(visual, request));
+            }
+            _state.ProjectileSpawnRequests.Clear();
+        }
+
+        static bool Cast(Projectile p, float distance, out RaycastHit hit)
+        {
+            if (p.Radius <= 0f)
+                return Physics.Raycast(p.Position, p.Direction, out hit, distance,
+                    p.HitMask, QueryTriggerInteraction.Ignore);
+
+            return Physics.SphereCast(p.Position, p.Radius, p.Direction, out hit, distance,
+                p.HitMask, QueryTriggerInteraction.Ignore);
         }
 
         void Remove(int index)

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using Game.Core.Guns;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -21,6 +22,7 @@ namespace Game.Core.Systems
             while (_state.DeadEnemies.Count > 0)
             {
                 var enemy = _state.DeadEnemies.Pop();
+                new EnemyKilledAction(enemy).Trigger(_state);
                 _state.Enemies[enemy.type].Remove(enemy);
                 // Visuals are children of the enemy, so they get destroyed with it below.
                 // Drop the lookup entry here so EnemyVisuals doesn't keep dead enemies forever.

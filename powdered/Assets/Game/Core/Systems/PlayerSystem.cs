@@ -58,6 +58,9 @@ namespace Game.Core.Systems
             _player.transform.rotation = Quaternion.Euler(0, _state.yRotation, 0);
 
 
+            //KNOCKBACK
+            ApplyPendingKnockback();
+
             //MOVEMENT
             // Vector2 moveVector = _actions.Default.Move.ReadValue<Vector2>();
 
@@ -160,6 +163,22 @@ namespace Game.Core.Systems
                     _state.moveDirection = Vector3.Project(new Vector3(_state.moveDirection.x, 0, _state.moveDirection.z), new Vector3(-hitInfo.normal.z, 0, hitInfo.normal.x));
                 }
             }
+        }
+
+        /// <summary>
+        /// Applies the impulse queued by PlayerKnockbackAction. If it pushes against the current
+        /// vertical velocity, the vertical velocity is replaced (shooting down cancels a fall).
+        /// </summary>
+        private void ApplyPendingKnockback()
+        {
+            Vector3 impulse = _state.PendingKnockback;
+            if (impulse == Vector3.zero)
+                return;
+
+            _state.PendingKnockback = Vector3.zero;
+            _state.moveDirection += impulse;
+            if (_state.moveDirection.y != 0f && impulse.y != 0f && Math.Sign(_state.moveDirection.y) != Math.Sign(impulse.y))
+                _state.moveDirection.y = impulse.y;
         }
 
         private void Jumped(InputAction.CallbackContext _)

@@ -1,5 +1,7 @@
 ﻿using System.Collections.Generic;
 using Game.Core.Enemies;
+using Game.Core.Projectiles;
+using Game.Core.Vfx;
 using UnityEngine;
 
 namespace Game.Core.Guns
@@ -18,27 +20,68 @@ namespace Game.Core.Guns
         protected abstract List<Modifier> GetModifiers(GameState state);
 
         protected virtual void Apply(GameState state) { }
+
+        protected static List<Modifier> ModifiersFor(Team team, GameState state) =>
+            team == Team.Player ? state.PlayerModifiers : state.EnemyModifiers;
     }
 
+    /// <summary>
+    /// The player firing their gun. Upgrades can change any field before the projectiles spawn.
+    /// Spawns ProjectileCount projectiles, each through its own ProjectileSpawnAction.
+    /// </summary>
     public class ShootGameAction : GameAction
     {
+        public readonly GunDefinition Gun;
         public Vector3 Direction;
         public Vector3 Origin;
         public float BonusDamage;
         // 1 = normal fire rate. 1.25 = 25% faster. Applied to the cooldown after the shot
         public float FireRateMultiplier;
+        public int ProjectileCount;
+        public float SpreadDegrees;
 
-        public ShootGameAction(Vector3 origin, Vector3 direction)
+        public ShootGameAction(GunDefinition gun, Vector3 origin, Vector3 direction)
         {
+            Gun = gun;
             Direction = direction;
             Origin = origin;
             BonusDamage = 0f;
             FireRateMultiplier = 1f;
+            ProjectileCount = gun.ProjectileCount;
+            SpreadDegrees = gun.SpreadDegrees;
         }
 
         protected override List<Modifier> GetModifiers(GameState state) => state.PlayerModifiers;
 
-        protected override void Apply(GameState state) => state.CurrentGun.Fire(this, state);
+        protected override void Apply(GameState state)
+        {
+            for (int i = 0; i < ProjectileCount; i++)
+            {
+                new ProjectileSpawnAction(new ProjectileSpawnRequest
+                {
+                    Team = Team.Player,
+                    Prefab = Gun.ProjectilePrefab,
+                    Origin = Origin,
+                    Direction = ApplySpread(Direction, SpreadDegrees),
+                    Speed = Gun.ProjectileSpeed,
+                    Damage = Gun.Damage + BonusDamage,
+                    Radius = Gun.ProjectileRadius,
+                    HitForce = Gun.HitForce,
+                    Lifetime = Gun.ProjectileLifetime,
+                    HitMask = Gun.HitMask,
+                    ImpactVfx = Gun.ImpactVfx,
+                }).Trigger(state);
+            }
+        }
+
+        static Vector3 ApplySpread(Vector3 direction, float spreadDegrees)
+        {
+            if (spreadDegrees <= 0f)
+                return direction;
+
+            Vector3 offset = Random.insideUnitSphere * Mathf.Tan(spreadDegrees * Mathf.Deg2Rad);
+            return (direction + offset).normalized;
+        }
     }
 
     /// <summary>
@@ -53,12 +96,13 @@ namespace Game.Core.Guns
         public float Speed;
         public float Radius;
         public float Lifetime;
+        public LayerMask HitMask;
         public GameObject ProjectilePrefab;
         // 1 = normal fire rate. 1.25 = 25% faster. Applied to the shooter's cooldown after the shot
         public float FireRateMultiplier = 1f;
 
         public EnemyShootAction(EnemyObject shooter, Vector3 origin, Vector3 direction, GameObject projectilePrefab,
-            float damage, float speed, float radius, float lifetime)
+            float damage, float speed, float radius, float lifetime, LayerMask hitMask)
         {
             Shooter = shooter;
             Origin = origin;
@@ -68,15 +112,163 @@ namespace Game.Core.Guns
             Speed = speed;
             Radius = radius;
             Lifetime = lifetime;
+            HitMask = hitMask;
         }
 
         protected override List<Modifier> GetModifiers(GameState state) => state.EnemyModifiers;
 
         protected override void Apply(GameState state)
         {
-            GameObject visual = Object.Instantiate(ProjectilePrefab, Origin, Quaternion.LookRotation(Direction));
-            state.Projectiles.Add(new EnemyProjectile(visual, Direction, Speed, Damage, Radius, Lifetime));
+            new ProjectileSpawnAction(new ProjectileSpawnRequest
+            {
+                Team = Team.Enemy,
+                Prefab = ProjectilePrefab,
+                Origin = Origin,
+                Direction = Direction,
+                Speed = Speed,
+                Damage = Damage,
+                Radius = Radius,
+                HitForce = 0f,
+                Lifetime = Lifetime,
+                HitMask = HitMask,
+                ImpactVfx = null,
+            }).Trigger(state);
         }
+    }
+
+    /// <summary>
+    /// One projectile about to spawn, from either team. Upgrades can change any field of Request
+    /// (e.g. spawn.Request.Speed *= 2). Queues the request for ProjectileSystem.
+    /// </summary>
+    public class ProjectileSpawnAction : GameAction
+    {
+        public ProjectileSpawnRequest Request;
+
+        public ProjectileSpawnAction(ProjectileSpawnRequest request) => Request = request;
+
+        protected override List<Modifier> GetModifiers(GameState state) => ModifiersFor(Request.Team, state);
+
+        protected override void Apply(GameState state) => state.ProjectileSpawnRequests.Add(Request);
+    }
+
+    /// <summary>
+    /// A projectile hitting something. Triggered by ProjectileSystem.
+    /// Upgrades can change the damage, force, effect, or keep the projectile alive (Destroy = false).
+    /// </summary>
+    public class ProjectileHitAction : GameAction
+    {
+        public readonly Projectile Projectile;
+        public readonly Vector3 Point;
+        public readonly Vector3 Normal;
+        public readonly Collider Collider;
+        // Null when the hit thing can't take damage (walls, floor, the player)
+        public readonly IDamageable Damageable;
+        public float Damage;
+        public float HitForce;
+        public VfxDefinition ImpactVfx;
+        // Set false to let the projectile keep flying (pierce)
+        public bool Destroy = true;
+
+        public ProjectileHitAction(Projectile projectile, RaycastHit hit)
+        {
+            Projectile = projectile;
+            Point = hit.point;
+            Normal = hit.normal;
+            Collider = hit.collider;
+            Damageable = hit.collider.GetComponentInParent<IDamageable>();
+            Damage = projectile.Damage;
+            HitForce = projectile.HitForce;
+            ImpactVfx = projectile.ImpactVfx;
+        }
+
+        protected override List<Modifier> GetModifiers(GameState state) => ModifiersFor(Projectile.Team, state);
+
+        protected override void Apply(GameState state)
+        {
+            if (ImpactVfx != null)
+                state.VfxRequests.Add(new VfxRequest(ImpactVfx, Point, Quaternion.LookRotation(Normal)));
+
+            Rigidbody body = Collider.attachedRigidbody;
+            if (body != null && HitForce > 0f)
+                body.AddForceAtPosition(Projectile.Direction * HitForce, Point, ForceMode.Impulse);
+
+            switch (Projectile.Team)
+            {
+                case Team.Player:
+                    if (Damageable != null)
+                    {
+                        new EnemyDamagedAction(Damageable, Damage, Point, Projectile).Trigger(state);
+                        state.ComboHits++;
+                    }
+                    else
+                    {
+                        // Hit a wall or the floor, counts as a miss
+                        state.ComboHits = 0;
+                    }
+                    break;
+
+                case Team.Enemy:
+                    if (state.playerTransform != null && Collider.transform.IsChildOf(state.playerTransform))
+                        new EnemyHitPlayerAction(Damage).Trigger(state);
+                    break;
+            }
+        }
+    }
+
+    /// <summary>
+    /// The player damaging something. Upgrades can change the damage (crits, multipliers) or react to it.
+    /// </summary>
+    public class EnemyDamagedAction : GameAction
+    {
+        public readonly IDamageable Target;
+        public readonly Vector3 Point;
+        // The projectile that caused this. Null if the damage came from something else
+        public readonly Projectile Source;
+        public float Damage;
+
+        public EnemyDamagedAction(IDamageable target, float damage, Vector3 point, Projectile source)
+        {
+            Target = target;
+            Damage = damage;
+            Point = point;
+            Source = source;
+        }
+
+        protected override List<Modifier> GetModifiers(GameState state) => state.PlayerModifiers;
+
+        protected override void Apply(GameState state) => Target.TakeDamage(Damage);
+    }
+
+    /// <summary>
+    /// An enemy dying. Triggered by EnemyReapSystem just before the enemy is destroyed. Hook only, no effect.
+    /// </summary>
+    public class EnemyKilledAction : GameAction
+    {
+        public readonly EnemyObject Enemy;
+        public readonly Vector3 Position;
+
+        public EnemyKilledAction(EnemyObject enemy)
+        {
+            Enemy = enemy;
+            Position = enemy.transform.position;
+        }
+
+        protected override List<Modifier> GetModifiers(GameState state) => state.PlayerModifiers;
+    }
+
+    /// <summary>
+    /// An impulse on the player (recoil, explosions, etc). Upgrades can scale or redirect it.
+    /// Queued for PlayerSystem, which applies it on its next tick.
+    /// </summary>
+    public class PlayerKnockbackAction : GameAction
+    {
+        public Vector3 Impulse;
+
+        public PlayerKnockbackAction(Vector3 impulse) => Impulse = impulse;
+
+        protected override List<Modifier> GetModifiers(GameState state) => state.PlayerModifiers;
+
+        protected override void Apply(GameState state) => state.PendingKnockback += Impulse;
     }
 
     /// <summary>

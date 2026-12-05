@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Game.Core.Enemies;
 using Game.Core.Guns;
+using Game.Core.Projectiles;
 using Game.Core.Vfx;
 using UnityEngine;
 
@@ -43,10 +44,14 @@ namespace Game.Core
         //Knockback (recoil, explosions, etc)
         public Vector3 knockbackVelocity;
         public float knockbackDrag;
+        /// <summary>
+        /// Impulse queued by PlayerKnockbackAction THIS TICK. Applied and zeroed by PlayerSystem
+        /// </summary>
+        public Vector3 PendingKnockback;
 
         //GUN VARIABLES
         public float GunCooldown = 0f;
-        public GunBehavior CurrentGun;
+        public GunDefinition CurrentGun;
         public readonly List<Modifier> PlayerModifiers = new();
         // Upgrades shared by every enemy
         public readonly List<Modifier> EnemyModifiers = new();
@@ -111,11 +116,17 @@ namespace Game.Core
         /// </summary>
         public readonly HashSet<EnemyObject> PlayerContacts = new();
         
-        /// <summary>
-        /// enemy projectiles currently in flight moved and removed by projectile system
-        /// </summary>
-        public readonly List<EnemyProjectile> Projectiles = new();
         #endregion
+
+        // PROJECTILES
+        /// <summary>
+        /// Player and enemy projectiles currently in flight. Moved and removed by ProjectileSystem
+        /// </summary>
+        public readonly List<Projectile> Projectiles = new();
+        /// <summary>
+        /// Projectiles queued by ProjectileSpawnAction. Drained and spawned by ProjectileSystem
+        /// </summary>
+        public readonly List<ProjectileSpawnRequest> ProjectileSpawnRequests = new();
 
         // VFX
         /// <summary>

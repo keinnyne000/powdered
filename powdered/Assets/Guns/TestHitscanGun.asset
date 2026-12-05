@@ -14,12 +14,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: Game.Core::Game.Core.Guns.HitscanGunBehavior
   fireRate: 4
   automatic: 0
-  damage: 10
-  knockbackForce: 10
-  fireSound: {fileID: 8300000, guid: d7088e97b82755743b74474c68c867d9, type: 3}
-  fireVolume: 1
-  range: 100
+  projectileCount: 1
   spreadDegrees: 0
+  projectilePrefab: {fileID: 6289180882231787543, guid: a1db59ae08737ad42892f7f9cf60c91b, type: 3}
+  projectileSpeed: 100
+  projectileRadius: 0
+  range: 100
   hitMask:
     serializedVersion: 2
     m_Bits: 4294967295
+  damage: 10
+  hitForce: 10
+  impactVfx: {fileID: 11400000, guid: 0105700f512db904ab49308e601dfbee, type: 2}
+  fireSound: {fileID: 8300000, guid: d7088e97b82755743b74474c68c867d9, type: 3}
+  fireVolume: 1
