@@ -7,7 +7,8 @@ namespace Game.Rendering
 {
     /// <summary>
     /// Toon + hand-drawn outline extension for URP (Render Graph).
-    /// - Pushes global look parameters used by the Powdered/Toon shader (palette, shadow tint, stitches).
+    /// - Pushes global look parameters used by the Powdered/Toon shader (shadow tint, stitches).
+    ///   The palette is per material (see ToonPaletteData / ToonPaletteBaker).
     /// - ToonIdPass: renders palette index + emissive flag of toon objects to _ToonIdTexture.
     /// - ToonOutlinePass: full-screen depth/normal/palette-ID outlines, modulated by a hand-drawn texture.
     ///   Runs before transparents and post-processing, so bloom glow is never outlined.
@@ -18,8 +19,6 @@ namespace Game.Rendering
         public class Settings
         {
             [Header("Textures (swappable)")]
-            [Tooltip("8x8 palette. Pixel layout matches UV layout: top-left pixel = top-left UV cell. Point filter, no mips.")]
-            public Texture2D palette;
             [Tooltip("Hand-drawn stroke texture. R = grain/pressure, GB = wobble vector (0.5 = none). Linear, repeat.")]
             public Texture2D handDrawn;
             [Tooltip("Stitch mask for shadowed areas (R channel). Repeat, mipmapped.")]
@@ -71,7 +70,6 @@ namespace Game.Rendering
         private ToonOutlinePass _outlinePass;
         private Material _outlineMaterial;
 
-        private static readonly int ToonPaletteId = Shader.PropertyToID("_ToonPalette");
         private static readonly int StitchTexId = Shader.PropertyToID("_StitchTex");
         private static readonly int ShadowTintId = Shader.PropertyToID("_ToonShadowTint");
         private static readonly int BandSoftnessId = Shader.PropertyToID("_ToonBandSoftness");
@@ -111,7 +109,6 @@ namespace Game.Rendering
 
         private void SetGlobals()
         {
-            Shader.SetGlobalTexture(ToonPaletteId, settings.palette != null ? settings.palette : Texture2D.whiteTexture);
             Shader.SetGlobalTexture(StitchTexId, settings.stitch != null ? settings.stitch : Texture2D.blackTexture);
             Shader.SetGlobalColor(ShadowTintId, settings.shadowTint);
             Shader.SetGlobalFloat(BandSoftnessId, settings.bandSoftness);

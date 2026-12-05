@@ -8,7 +8,6 @@
 // Globals, set every frame by ToonRendererFeature (not per material, so they
 // stay out of the UnityPerMaterial CBUFFER and keep SRP Batcher compatibility).
 // ---------------------------------------------------------------------------
-TEXTURE2D(_ToonPalette);
 TEXTURE2D(_StitchTex);
 SAMPLER(sampler_StitchTex);
 
@@ -18,7 +17,9 @@ float  _StitchScale;               // stitch repeats per world unit
 float4 _StitchColor;               // rgb = stitch ink, a = strength
 float  _StitchTriplanarSharpness;  // exponent on triplanar blend weights
 
-// Per material
+// Per material. Textures live outside the CBUFFER (SRP Batcher requirement).
+TEXTURE2D(_ToonPalette);
+
 CBUFFER_START(UnityPerMaterial)
     float  _EmissionIntensity;
     float  _UseEmissionColor;

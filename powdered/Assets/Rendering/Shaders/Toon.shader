@@ -1,5 +1,6 @@
 // Toon shader for the powdered render extension.
-//  - Albedo comes from the global 8x8 palette (_ToonPalette), indexed by the
+//  - Albedo comes from the material's 8x8 palette (_ToonPalette, baked by
+//    ToonPaletteBaker from a ToonPaletteData asset), indexed by the
 //    8x8 UV cell the mesh's UVs fall in (top-left cell = palette top-left pixel).
 //  - Main light terminator + shadow map are banded and stitched (see ToonLighting.hlsl).
 //  - Emissive materials render unshaded at HDR intensity and are flagged in the
@@ -9,6 +10,7 @@ Shader "Powdered/Toon"
 {
     Properties
     {
+        [HideInInspector][NoScaleOffset] _ToonPalette("Palette", 2D) = "white" {}
         [Toggle(_TOON_EMISSIVE)] _Emissive("Emissive", Float) = 0
         _EmissionIntensity("Emission Intensity", Float) = 3
         [Toggle] _UseEmissionColor("Use Emission Color Override", Float) = 0

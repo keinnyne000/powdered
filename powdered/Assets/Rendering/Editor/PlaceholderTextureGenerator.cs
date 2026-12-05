@@ -6,14 +6,13 @@ using UnityEngine.Rendering.Universal;
 namespace Game.Rendering.Editor
 {
     /// <summary>
-    /// Generates placeholder palette / hand-drawn / stitch textures and assigns them to any
+    /// Generates placeholder hand-drawn / stitch textures and assigns them to any
     /// ToonRendererFeature whose slots are empty. Replace the PNGs (keeping import settings)
     /// or assign different textures on the feature to swap them out.
     /// </summary>
     public static class PlaceholderTextureGenerator
     {
         private const string Folder = "Assets/Rendering/Textures";
-        private const string PalettePath = Folder + "/ToonPalette_8x8.png";
         private const string HandDrawnPath = Folder + "/HandDrawn_Placeholder.png";
         private const string StitchPath = Folder + "/Stitch_Placeholder.png";
 
@@ -22,39 +21,17 @@ namespace Game.Rendering.Editor
         {
             Directory.CreateDirectory(Folder);
 
-            WritePng(PalettePath, MakePalette());
             WritePng(HandDrawnPath, MakeHandDrawn(256));
             WritePng(StitchPath, MakeStitch(128, 32));
 
-            ConfigureImporter(PalettePath, sRGB: true, FilterMode.Point, TextureWrapMode.Clamp, mips: false);
             ConfigureImporter(HandDrawnPath, sRGB: false, FilterMode.Bilinear, TextureWrapMode.Repeat, mips: false);
             ConfigureImporter(StitchPath, sRGB: false, FilterMode.Trilinear, TextureWrapMode.Repeat, mips: true);
 
             AssignToFeatures(
-                AssetDatabase.LoadAssetAtPath<Texture2D>(PalettePath),
                 AssetDatabase.LoadAssetAtPath<Texture2D>(HandDrawnPath),
                 AssetDatabase.LoadAssetAtPath<Texture2D>(StitchPath));
 
             Debug.Log("Toon placeholder textures generated in " + Folder);
-        }
-
-        // 8 hue rows (top to bottom) x 8 value columns (dark to light).
-        // Row 0 is the TOP of the image, matching the top row of UV cells.
-        private static Texture2D MakePalette()
-        {
-            var tex = new Texture2D(8, 8, TextureFormat.RGBA32, false);
-            for (int row = 0; row < 8; row++)
-            {
-                for (int col = 0; col < 8; col++)
-                {
-                    float hue = row / 8f;
-                    float value = Mathf.Lerp(0.25f, 1f, col / 7f);
-                    float sat = row == 7 ? 0f : 0.65f; // last row is a grayscale ramp
-                    tex.SetPixel(col, 7 - row, Color.HSVToRGB(hue, sat, value));
-                }
-            }
-            tex.Apply();
-            return tex;
         }
 
         // R = pencil grain (fbm + streaks), G/B = smooth wobble vector. Tileable.
@@ -175,7 +152,7 @@ namespace Game.Rendering.Editor
             importer.SaveAndReimport();
         }
 
-        private static void AssignToFeatures(Texture2D palette, Texture2D handDrawn, Texture2D stitch)
+        private static void AssignToFeatures(Texture2D handDrawn, Texture2D stitch)
         {
             foreach (string guid in AssetDatabase.FindAssets("t:UniversalRendererData"))
             {
@@ -189,7 +166,6 @@ namespace Game.Rendering.Editor
                         continue;
 
                     Undo.RecordObject(toon, "Assign toon placeholder textures");
-                    if (toon.settings.palette == null) toon.settings.palette = palette;
                     if (toon.settings.handDrawn == null) toon.settings.handDrawn = handDrawn;
                     if (toon.settings.stitch == null) toon.settings.stitch = stitch;
                     EditorUtility.SetDirty(toon);
