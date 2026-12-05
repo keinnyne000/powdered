@@ -21,6 +21,7 @@ float  _StitchTriplanarSharpness;  // exponent on triplanar blend weights
 TEXTURE2D(_ToonPalette);
 
 CBUFFER_START(UnityPerMaterial)
+    float  _StitchSize;            // stitch sprite size multiplier (divides _StitchScale)
     float  _EmissionIntensity;
     float  _UseEmissionColor;
     float4 _EmissionColor;
@@ -59,7 +60,7 @@ half ToonStitchMask(float3 positionWS, float3 normalWS)
     float3 w = pow(abs(normalWS), _StitchTriplanarSharpness);
     w /= max(w.x + w.y + w.z, 1e-5);
 
-    float3 p = positionWS * _StitchScale;
+    float3 p = positionWS * (_StitchScale / max(_StitchSize, 1e-3));
     half x = SAMPLE_TEXTURE2D(_StitchTex, sampler_StitchTex, p.zy).r;
     half y = SAMPLE_TEXTURE2D(_StitchTex, sampler_StitchTex, p.xz).r;
     half z = SAMPLE_TEXTURE2D(_StitchTex, sampler_StitchTex, p.xy).r;

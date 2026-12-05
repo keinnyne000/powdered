@@ -2,7 +2,8 @@
 //  - Albedo comes from the material's 8x8 palette (_ToonPalette, baked by
 //    ToonPaletteBaker from a ToonPaletteData asset), indexed by the
 //    8x8 UV cell the mesh's UVs fall in (top-left cell = palette top-left pixel).
-//  - Main light terminator + shadow map are banded and stitched (see ToonLighting.hlsl).
+//  - Main light terminator + shadow map are banded and stitched (see ToonLighting.hlsl);
+//    _StitchSize scales this material's stitch sprites.
 //  - Emissive materials render unshaded at HDR intensity and are flagged in the
 //    ToonID buffer so the outline pass draws no lines on them.
 // Global look parameters (shadow tint, stitch texture, ...) are set by ToonRendererFeature.
@@ -11,6 +12,7 @@ Shader "Powdered/Toon"
     Properties
     {
         [HideInInspector][NoScaleOffset] _ToonPalette("Palette", 2D) = "white" {}
+        _StitchSize("Stitch Size", Float) = 1
         [Toggle(_TOON_EMISSIVE)] _Emissive("Emissive", Float) = 0
         _EmissionIntensity("Emission Intensity", Float) = 3
         [Toggle] _UseEmissionColor("Use Emission Color Override", Float) = 0

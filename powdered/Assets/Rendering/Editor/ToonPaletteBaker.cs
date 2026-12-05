@@ -1,4 +1,3 @@
-using System.IO;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
@@ -17,11 +16,10 @@ namespace Game.Rendering.Editor
         private const int CellCount = GridSize * GridSize;
         private const string ShaderName = "Powdered/Toon";
         private const string EmissiveKeyword = "_TOON_EMISSIVE";
-
-        // One-off migration source; delete together with ImportLegacyPng once palettes are seeded.
-        private const string LegacyPngPath = "Assets/Rendering/Textures/ToonPalette_8x8.png";
+        private const string PaletteSuffix = "_Palette";
 
         private static readonly int PaletteId = Shader.PropertyToID("_ToonPalette");
+        private static readonly int StitchSizeId = Shader.PropertyToID("_StitchSize");
         private static readonly int EmissiveId = Shader.PropertyToID("_Emissive");
         private static readonly int EmissionIntensityId = Shader.PropertyToID("_EmissionIntensity");
         private static readonly int UseEmissionColorId = Shader.PropertyToID("_UseEmissionColor");
@@ -29,9 +27,6 @@ namespace Game.Rendering.Editor
 
         [MenuItem("CONTEXT/ToonPaletteData/Bake")]
         private static void BakeMenu(MenuCommand command) => Bake((ToonPaletteData)command.context);
-
-        [MenuItem("CONTEXT/ToonPaletteData/Import Legacy PNG")]
-        private static void ImportMenu(MenuCommand command) => ImportLegacyPng((ToonPaletteData)command.context);
 
         public static void Bake(ToonPaletteData data)
         {
@@ -50,7 +45,8 @@ namespace Game.Rendering.Editor
             }
 
             Object[] subAssets = AssetDatabase.LoadAllAssetRepresentationsAtPath(path);
-            var tex = subAssets.OfType<Texture2D>().FirstOrDefault();
+            // Matched by name so stray Texture2D sub-assets are never mistaken for the palette.
+            var tex = subAssets.OfType<Texture2D>().FirstOrDefault(t => t.name.EndsWith(PaletteSuffix));
             var mat = subAssets.OfType<Material>().FirstOrDefault();
 
             if (tex == null)
@@ -65,11 +61,12 @@ namespace Game.Rendering.Editor
             }
 
             WritePalette(tex, data.colors, data);
-            tex.name = data.name + "_Palette";
+            tex.name = data.name + PaletteSuffix;
 
             mat.shader = shader;
             mat.name = data.name + "_Material";
             mat.SetTexture(PaletteId, tex);
+            mat.SetFloat(StitchSizeId, data.stitchSize);
             mat.SetFloat(EmissiveId, data.emissive ? 1f : 0f);
             if (data.emissive) mat.EnableKeyword(EmissiveKeyword);
             else mat.DisableKeyword(EmissiveKeyword);
@@ -99,33 +96,6 @@ namespace Game.Rendering.Editor
                 tex.SetPixel(i % GridSize, GridSize - 1 - i / GridSize, c);
             }
             tex.Apply(updateMipmaps: false);
-        }
-
-        public static void ImportLegacyPng(ToonPaletteData data)
-        {
-            if (!File.Exists(LegacyPngPath))
-            {
-                Debug.LogError($"{LegacyPngPath} not found.", data);
-                return;
-            }
-
-            // Decode the file bytes directly so the importer doesn't need isReadable.
-            var tex = new Texture2D(2, 2, TextureFormat.RGBA32, false);
-            if (!tex.LoadImage(File.ReadAllBytes(LegacyPngPath)) || tex.width != GridSize || tex.height != GridSize)
-            {
-                Debug.LogError($"{LegacyPngPath} is not a {GridSize}x{GridSize} image.", data);
-                Object.DestroyImmediate(tex);
-                return;
-            }
-
-            Undo.RecordObject(data, "Import toon palette");
-            data.colors = new Color[CellCount];
-            for (int i = 0; i < CellCount; i++)
-                data.colors[i] = tex.GetPixel(i % GridSize, GridSize - 1 - i / GridSize);
-            Object.DestroyImmediate(tex);
-
-            EditorUtility.SetDirty(data);
-            AssetDatabase.SaveAssetIfDirty(data);
         }
     }
 }

@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Game.Rendering
 {
     /// <summary>
-    /// Source of truth for one Powdered/Toon material: its 8x8 palette and emission settings.
+    /// Source of truth for one Powdered/Toon material: its 8x8 palette, emission and stitch settings.
     /// ToonPaletteBaker (right-click the asset header > Bake) writes a palette Texture2D and a
     /// Material as sub-assets of this asset. Entry i maps to palette cell i: left->right,
     /// top->bottom (same index as ToonPaletteIndex in ToonCommon.hlsl). Data only.
@@ -20,5 +20,9 @@ namespace Game.Rendering
         public float emissionIntensity = 3f;
         public bool useEmissionColor;
         [ColorUsage(false, true)] public Color emissionColor = Color.white;
+
+        [Header("Stitches")]
+        [Tooltip("Stitch sprite size multiplier for this material (1 = global ToonRendererFeature scale, 2 = twice as large).")]
+        [Min(0.01f)] public float stitchSize = 1f;
     }
 }
