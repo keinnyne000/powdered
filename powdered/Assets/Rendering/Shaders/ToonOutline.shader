@@ -2,7 +2,7 @@
 // Edges come from three sources, all sampled with a wobbled, varying-width
 // 3x3 Sobel kernel:
 //   - depth   (_CameraDepthTexture, relative to distance, damped at grazing angles)
-//   - normals (_CameraNormalsTexture)
+//   - normals (_CameraNormalsTexture, faded out with distance via _FadeStart/_FadeEnd)
 //   - palette ID (_ToonIdTexture.r, written by the ToonID pass)
 // Emissive pixels (_ToonIdTexture.g) never receive lines; their neighbors still
 // see them as a depth/ID discontinuity, so non-emissive silhouettes keep their line.
@@ -125,11 +125,13 @@ Shader "Hidden/Powdered/ToonOutline"
                 float normalMag = sqrt(dot(nGx, nGx) + dot(nGy, nGy));
                 float normalEdge = smoothstep(_NormalThreshold, _NormalThreshold * 2.0, normalMag);
 
-                float edge = max(max(depthEdge * _DepthEdges, normalEdge * _NormalEdges), idEdge * _IdEdges);
-
+                // Distance fade applies to normal (interior) edges only, to curb crowding;
+                // depth silhouettes and palette-ID boundaries draw at every distance.
                 float fade = 1.0 - smoothstep(_FadeStart, max(_FadeEnd, _FadeStart + 1e-3), minDepth);
+                float edge = max(max(depthEdge * _DepthEdges, normalEdge * _NormalEdges * fade), idEdge * _IdEdges);
+
                 half grain = lerp(1.0 - _GrainStrength, 1.0, hd.r);
-                half a = saturate(edge) * grain * fade * _InkColor.a;
+                half a = saturate(edge) * grain * _InkColor.a;
 
                 return half4(lerp(scene, _InkColor.rgb, a), 1.0);
             }

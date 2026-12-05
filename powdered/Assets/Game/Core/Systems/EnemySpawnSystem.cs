@@ -76,7 +76,7 @@ namespace Game.Core.Systems
         {
             if (_state.EnemySpawners.Keys.Count <= 0)
             {
-                Debug.LogError($"Tried to spawn enemy but there are no spawners!");
+                Debug.Log($"Tried to spawn enemy but there are no spawners!");
                 return;
             }
             

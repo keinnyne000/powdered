@@ -57,7 +57,7 @@ namespace Game.Rendering
             [Min(0.001f)] public float normalThreshold = 0.4f;
             public bool paletteIdEdges = true;
 
-            [Header("Distance fade (world units)")]
+            [Header("Normal-edge distance fade (world units)")]
             [Min(0f)] public float fadeStart = 40f;
             [Min(0f)] public float fadeEnd = 80f;
         }
