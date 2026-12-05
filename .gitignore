@@ -1,3 +1,6 @@
+.claude/worktrees/
+.claude/settings.local.json
+CLAUDE.md
 # This .gitignore file should be placed in the directory containing your unity project (not within the project)
 #
 */[Ll]ibrary/
