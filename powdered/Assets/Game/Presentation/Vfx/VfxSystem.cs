@@ -103,6 +103,10 @@ namespace Game.Presentation.Vfx
         {
             if (!_vfx.Pools.TryGetValue(def, out var pool))
             {
+                // Once per definition: Draw skips pools with no material, so it would fail silently
+                if (def.material == null)
+                    Debug.LogWarning($"VfxSystem: '{def.name}' has no material assigned and will not be drawn", def);
+
                 pool = new ParticlePool(def);
                 _vfx.Pools.Add(def, pool);
             }
