@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using Game.Core.Enemies;
 using Game.Core.Guns;
+using Game.Core.Vfx;
 using UnityEngine;
 
 namespace Game.Core
@@ -115,6 +116,12 @@ namespace Game.Core
         /// </summary>
         public readonly List<EnemyProjectile> Projectiles = new();
         #endregion
+
+        // VFX
+        /// <summary>
+        /// Effects requested THIS TICK by any system. Drained and cleared by VfxSystem
+        /// </summary>
+        public readonly List<VfxRequest> VfxRequests = new();
     }
 }
 

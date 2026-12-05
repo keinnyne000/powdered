@@ -1,3 +1,4 @@
+using Game.Core.Vfx;
 using UnityEngine;
 
 namespace Game.Core.Guns
@@ -13,6 +14,8 @@ namespace Game.Core.Guns
         [Tooltip("Random spread in degrees. 0 is perfectly accurate")]
         [SerializeField, Range(0f, 15f)] private float spreadDegrees;
         [SerializeField] private LayerMask hitMask = ~0;
+        [Tooltip("Played at the hit point, emitting along the surface normal. Optional")]
+        [SerializeField] private VfxDefinition impactVfx;
 
         public float MaxRange => range;
         public float SpreadDegrees => spreadDegrees;
@@ -29,6 +32,9 @@ namespace Game.Core.Guns
             }
 
             Debug.DrawLine(context.Origin, hit.point, Color.red, 0.5f);
+
+            if (impactVfx != null)
+                state.VfxRequests.Add(new VfxRequest(impactVfx, hit.point, Quaternion.LookRotation(hit.normal)));
 
             if (hit.rigidbody != null && KnockbackForce > 0f)
                 hit.rigidbody.AddForceAtPosition(direction * KnockbackForce, hit.point, ForceMode.Impulse);

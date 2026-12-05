@@ -1,7 +1,9 @@
 ﻿using Game.Core;
 using Game.Core.Guns;
 using Game.Core.Systems;
+using Game.Core.Vfx;
 using Game.Presentation;
+using Game.Presentation.Vfx;
 using Presentation.Game.Presentation;
 
 namespace Game.Platform
@@ -54,6 +56,7 @@ namespace Game.Platform
             // Presentation
             var hudRoot = UiDocumentFactory.Create("UI/Hud", app.transform);
             app.Register(new HudPresentationSystem(State, hudRoot));
+            app.Register(new VfxSystem(State, new VfxState()));
         }
 
         public void RequestRestart()
