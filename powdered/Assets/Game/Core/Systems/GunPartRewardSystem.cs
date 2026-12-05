@@ -44,7 +44,7 @@ namespace Game.Core.Systems
         void Grant(GunPart part)
         {
             _state.GunParts.Add(part);
-            _state.Modifiers.Add(part.CreateModifier());
+            _state.PlayerModifiers.Add(part.CreateModifier());
             _state.GunPartCount.Value = _state.GunParts.Count;
             Debug.Log($"Got gun part: {part.Name} ({part.Description}). Total parts: {_state.GunParts.Count}");
         }

@@ -1,3 +1,4 @@
+using Game.Core.Guns;
 using UnityEngine;
 
 namespace Game.Core.Systems
@@ -39,7 +40,7 @@ namespace Game.Core.Systems
                         _cfg.projectileHitMask, QueryTriggerInteraction.Ignore))
                 {
                     if (_state.playerTransform != null && hit.collider.transform.IsChildOf(_state.playerTransform))
-                        DamagePlayer(p.Damage);
+                        new EnemyHitPlayerAction(p.Damage).Trigger(_state);
 
                     Remove(i);
                     continue;
@@ -48,18 +49,6 @@ namespace Game.Core.Systems
                 // Straight line, same direction every frame
                 p.Visual.transform.position = pos + p.Direction * step;
             }
-        }
-
-        void DamagePlayer(float amount)
-        {
-            _state.TimeSinceLastHit = 0f;
-            float before = _state.PlayerHealth.Value;
-            float after = Mathf.Max(0f, before - amount);
-            _state.PlayerHealth.Value = after;
-
-            Debug.Log($"Player hit for {amount}, health: {after}");
-            if (before > 0f && after <= 0f)
-                Debug.Log("Player died");   // nothing handles death yet
         }
 
         void Remove(int index)

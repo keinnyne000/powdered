@@ -1,4 +1,5 @@
 ﻿using Game.Core;
+using Game.Core.Guns;
 using Game.Core.Systems;
 using Game.Presentation;
 using Presentation.Game.Presentation;
@@ -22,6 +23,8 @@ namespace Game.Platform
         public Session(App app, GameConfig config)
         {
             State = new GameState();
+            // TODO: move to an enemy upgrade/difficulty system once one exists
+            State.EnemyModifiers.Add(EnemyUpgrades.CreateFrenzy());
             var commands = new CommandQueue();
             ViewContext = new ViewContext(commands, State, this);
             

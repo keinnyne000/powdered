@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Game.Core.Enemies;
+using Game.Core.Guns;
 using UnityEngine;
 
 namespace Game.Core.Systems
@@ -44,8 +45,9 @@ namespace Game.Core.Systems
                 Vector3 pos = drone.transform.position;
                 if (cooldown <= 0f && CanShoot(pos, playerCenter))
                 {
-                    Shoot(pos, playerCenter);
-                    cooldown = _cfg.fireInterval;
+                    var shot = Shoot(drone, pos, playerCenter);
+                    // Set after the shot so enemy upgrades can speed it up
+                    cooldown = _cfg.fireInterval / Mathf.Max(0.01f, shot.FireRateMultiplier);
                 }
 
                 _cooldowns[drone] = Mathf.Max(cooldown, 0f);
@@ -61,16 +63,15 @@ namespace Game.Core.Systems
             return !Physics.Linecast(from, target, _cfg.obstacleMask, QueryTriggerInteraction.Ignore);
         }
 
-        void Shoot(Vector3 from, Vector3 target)
+        EnemyShootAction Shoot(EnemyObject drone, Vector3 from, Vector3 target)
         {
             // Aim once, at the moment of firing. The direction never changes after this.
             Vector3 direction = (target - from).normalized;
 
-            GameObject visual = Object.Instantiate(_cfg.projectilePrefab, from, Quaternion.LookRotation(direction));
-
-            _state.Projectiles.Add(new EnemyProjectile(
-                visual, direction, _cfg.projectileSpeed, _cfg.projectileDamage,
-                _cfg.projectileRadius, _cfg.projectileLifetime));
+            var shot = new EnemyShootAction(drone, from, direction, _cfg.projectilePrefab,
+                _cfg.projectileDamage, _cfg.projectileSpeed, _cfg.projectileRadius, _cfg.projectileLifetime);
+            shot.Trigger(_state);
+            return shot;
         }
     }
 }

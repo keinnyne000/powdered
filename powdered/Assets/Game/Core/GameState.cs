@@ -46,7 +46,9 @@ namespace Game.Core
         //GUN VARIABLES
         public float GunCooldown = 0f;
         public GunBehavior CurrentGun;
-        public readonly List<Modifier> Modifiers = new();
+        public readonly List<Modifier> PlayerModifiers = new();
+        // Upgrades shared by every enemy
+        public readonly List<Modifier> EnemyModifiers = new();
         // Hits in a row without missing. Reset on a miss. Used by Combo Power
         public int ComboHits;
 
