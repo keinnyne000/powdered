@@ -17,6 +17,7 @@ MonoBehaviour:
   levelData:
     prefab: {fileID: 5967795094544696173, guid: 1feabd4dc55a1de4eaa67cca71e41adf, type: 3}
   droneConfig:
+    maxHealth: 100
     maxSpeed: 8
     followDistance: 12
     hoverHeight: 2
@@ -61,15 +62,25 @@ MonoBehaviour:
   enemyVisualLookups:
   - type: 0
     prefab: {fileID: 8058631588466238452, guid: d0248c670c2512b4e88e933a8ebdb34f, type: 3}
+  enemyHealthBarMaxDistance: 80
+  enemyHealthBarHeightOffset: 1.5
   upgradeConfig:
     soulsPerKill: 1
     maxDepth: 3
     minChildren: 1
     maxChildren: 2
+  enemyUpgradeConfig:
+    lookahead: 4
+    doubleChance: 0.2
   footstepClips:
   - {fileID: 8300000, guid: c8a380a1b1851e145b7f629c1c6d0172, type: 3}
   footstepVolume: 0.42
   footstepDistance: 2
+  musicTrack: {fileID: 11400000, guid: b754fe69462faa9478fa565fc8e662ba, type: 2}
+  muffledCutoff: 800
+  muffledVolume: 0.4
+  muffledDistortion: 0.2
+  muffleBlendSpeed: 4
   healthRegenDelay: 3
   healthRegenPerSecond: 25
   maxWalkSpeed: 5.5
