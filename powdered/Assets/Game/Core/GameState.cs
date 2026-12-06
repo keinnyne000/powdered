@@ -39,6 +39,10 @@ namespace Game.Core
         public float playerGravity;
         public Vector3 moveDirection;
         public bool jumped;
+        /// <summary>
+        /// Dash was pressed since the last tick. Set by PlayerSystem's input callback, consumed in its Tick
+        /// </summary>
+        public bool dashPressed;
         public bool isGrounded;
 
         //Knockback (recoil, explosions, etc)
@@ -55,6 +59,28 @@ namespace Game.Core
         public readonly List<Modifier> PlayerModifiers = new();
         // Upgrades shared by every enemy
         public readonly List<Modifier> EnemyModifiers = new();
+
+        //UPGRADES
+        /// <summary>
+        /// Currency for buying upgrades. Earned per kill via SoulsGainedAction, spent by UpgradeSystem
+        /// </summary>
+        public readonly Observable<int> Souls = new(0);
+        /// <summary>
+        /// The run's upgrade tree, generated once by UpgradeSystem. Index 0 is the root; a node's index is its id
+        /// </summary>
+        public readonly List<UpgradeNode> UpgradeTree = new();
+        /// <summary>
+        /// Number of tree nodes bought. Changes on every purchase, so the UI can use it as a refresh signal
+        /// </summary>
+        public readonly Observable<int> OwnedUpgradeCount = new(0);
+        /// <summary>
+        /// Tokens the enemies have, per color. Increased by UpgradePurchasedAction
+        /// </summary>
+        public readonly Observable<TokenCounts> EnemyTokens = new();
+        /// <summary>
+        /// Node indices the player asked to buy. Filled by CommandSystem, drained by UpgradeSystem
+        /// </summary>
+        public readonly List<int> UpgradePurchaseRequests = new();
 
         //VIEWMODEL
         /// <summary>

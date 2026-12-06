@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Game.Core.Enemies;
+using Game.Core.Guns;
 using UnityEngine;
 using UnityEngine.Serialization;
 using Object = UnityEngine.Object;
@@ -69,6 +70,7 @@ namespace Game.Core.Systems
                 {
                     _state.WaveActive = false;
                     _state.WaveIntermissionTimer = 0f;
+                    new WaveEndedAction(_state.CurrentWave.Value).Trigger(_state);
                 }
                 return;
             }
@@ -82,6 +84,7 @@ namespace Game.Core.Systems
             {
                 _state.WaveActive = true;
                 _state.CurrentWave.Value++;
+                new WaveStartedAction(_state.CurrentWave.Value).Trigger(_state);
             }
         }
 

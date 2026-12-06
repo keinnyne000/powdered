@@ -27,6 +27,9 @@ namespace Game.Core
         [SerializeField] private GameObject enemyPrefab;
         [SerializeField] private List<EnemyVisualLookup> enemyVisualLookups;
 
+        [Header("Upgrades")]
+        [SerializeField] private UpgradeConfig upgradeConfig;
+
         [Header("Footsteps")]
         [SerializeField] private AudioClip[] footstepClips;
         [SerializeField, Range(0f, 1f)] private float footstepVolume = 0.6f;
@@ -72,6 +75,9 @@ namespace Game.Core
         public List<EnemyVisualLookup> EnemyVisualLookups => enemyVisualLookups;
 
         public DroneConfig DroneConfig => droneConfig;
+
+        // Upgrades
+        public UpgradeConfig UpgradeConfig => upgradeConfig;
 
         public AudioClip[] FootstepClips => footstepClips;
         public float FootstepVolume => footstepVolume;

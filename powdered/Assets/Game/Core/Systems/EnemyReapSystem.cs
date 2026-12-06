@@ -12,9 +12,11 @@ namespace Game.Core.Systems
     public class EnemyReapSystem : ISimulationSystem
     {
         readonly GameState _state;
-        public EnemyReapSystem(GameState state)
+        readonly int _soulsPerKill;
+        public EnemyReapSystem(GameState state, GameConfig config)
         {
             _state = state;
+            _soulsPerKill = config.UpgradeConfig?.soulsPerKill ?? 1;
         }
         
         public void Tick(float deltaTime)
@@ -23,6 +25,7 @@ namespace Game.Core.Systems
             {
                 var enemy = _state.DeadEnemies.Pop();
                 new EnemyKilledAction(enemy).Trigger(_state);
+                new SoulsGainedAction(_soulsPerKill).Trigger(_state);
                 _state.Enemies[enemy.type].Remove(enemy);
                 // Visuals are children of the enemy, so they get destroyed with it below.
                 // Drop the lookup entry here so EnemyVisuals doesn't keep dead enemies forever.

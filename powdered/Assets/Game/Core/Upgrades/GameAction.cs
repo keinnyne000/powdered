@@ -286,4 +286,97 @@ namespace Game.Core.Guns
                 Debug.Log("Player died");   // nothing handles death yet
         }
     }
+
+    /// <summary>
+    /// The player buying an upgrade. Triggered by UpgradeSystem after souls are spent.
+    /// Upgrades can change how many tokens the enemies get.
+    /// </summary>
+    public class UpgradePurchasedAction : GameAction
+    {
+        public readonly UpgradeDefinition Upgrade;
+        public TokenCounts Tokens;
+
+        public UpgradePurchasedAction(UpgradeDefinition upgrade)
+        {
+            Upgrade = upgrade;
+            Tokens = upgrade.Tokens;
+        }
+
+        protected override List<Modifier> GetModifiers(GameState state) => state.PlayerModifiers;
+
+        protected override void Apply(GameState state)
+        {
+            state.PlayerModifiers.Add(Upgrade.CreateModifier());
+            state.EnemyTokens.Value += Tokens;
+        }
+    }
+
+    /// <summary>
+    /// The player gaining souls (e.g. from a kill). Upgrades can change the amount.
+    /// </summary>
+    public class SoulsGainedAction : GameAction
+    {
+        public int Amount;
+
+        public SoulsGainedAction(int amount) => Amount = amount;
+
+        protected override List<Modifier> GetModifiers(GameState state) => state.PlayerModifiers;
+
+        protected override void Apply(GameState state) => state.Souls.Value += Amount;
+    }
+
+    /// <summary>
+    /// A wave's enemies have spawned. Triggered by EnemySpawnSystem. Hook only, no effect.
+    /// (!) Runs player modifiers only
+    /// </summary>
+    public class WaveStartedAction : GameAction
+    {
+        // 1-based
+        public readonly int WaveNumber;
+
+        public WaveStartedAction(int waveNumber) => WaveNumber = waveNumber;
+
+        protected override List<Modifier> GetModifiers(GameState state) => state.PlayerModifiers;
+    }
+
+    /// <summary>
+    /// A wave was cleared; the intermission begins. Triggered by EnemySpawnSystem. Hook only, no effect.
+    /// (!) Runs player modifiers only
+    /// </summary>
+    public class WaveEndedAction : GameAction
+    {
+        // 1-based
+        public readonly int WaveNumber;
+
+        public WaveEndedAction(int waveNumber) => WaveNumber = waveNumber;
+
+        protected override List<Modifier> GetModifiers(GameState state) => state.PlayerModifiers;
+    }
+
+    /// <summary>
+    /// The player jumping off the ground. Triggered by PlayerSystem. Upgrades can change the force.
+    /// </summary>
+    public class PlayerJumpAction : GameAction
+    {
+        public float Force;
+
+        public PlayerJumpAction(float force) => Force = force;
+
+        protected override List<Modifier> GetModifiers(GameState state) => state.PlayerModifiers;
+
+        protected override void Apply(GameState state) => state.moveDirection.y = Force;
+    }
+
+    /// <summary>
+    /// The player pressing dash. Triggered by PlayerSystem. Hook only, no effect: upgrades give it meaning.
+    /// </summary>
+    public class PlayerDashAction : GameAction
+    {
+        // Normalized, horizontal. Move-input direction, or the player's forward if there is no input
+        public Vector3 Direction;
+
+        public PlayerDashAction(Vector3 direction) => Direction = direction;
+
+        protected override List<Modifier> GetModifiers(GameState state) => state.PlayerModifiers;
+    }
 }

@@ -50,8 +50,10 @@ namespace Game.Platform
             app.Register(new DroneShootSystem(State, config));
             app.Register(new ProjectileSystem(State));
             app.Register(new PlayerHealthSystem(State, config));
-            app.Register(new EnemyReapSystem(State));
+            app.Register(new EnemyReapSystem(State, config));
             app.Register(new EnemyVisualsSystem(State, config));
+            // Upgrades
+            app.Register(new UpgradeSystem(State, config));
 
             // Presentation
             var hudRoot = UiDocumentFactory.Create("UI/Hud", app.transform);

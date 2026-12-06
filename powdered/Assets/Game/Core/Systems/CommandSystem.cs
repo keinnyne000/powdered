@@ -18,6 +18,11 @@
 
         public void Apply(ICommand command)
         {
+            if (command is PurchaseUpgradeCommand purchase)
+            {
+                _state.UpgradePurchaseRequests.Add(purchase.NodeIndex);
+                return;
+            }
             return;
             if(command is MoveInput m && m.Direction != UnityEngine.Vector2.zero)
                 UnityEngine.Debug.Log($"Move: {m.Direction}");

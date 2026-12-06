@@ -1,4 +1,5 @@
 using System;
+using Game.Core.Guns;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -17,6 +18,7 @@ namespace Game.Core.Systems
             _actions = new();
             _actions.Enable();
             _actions.Default.Jump.started += Jumped;
+            _actions.Default.Dash.started += DashPressed;
             characterController = _player.AddComponent<CharacterController>();
             characterController.center = new Vector3(0,1,0);
 
@@ -58,6 +60,13 @@ namespace Game.Core.Systems
             _player.transform.rotation = Quaternion.Euler(0, _state.yRotation, 0);
 
 
+            //DASH (before knockback, so upgrades that push the player apply this tick)
+            if (_state.dashPressed)
+            {
+                _state.dashPressed = false;
+                new PlayerDashAction(DashDirection()).Trigger(_state);
+            }
+
             //KNOCKBACK
             ApplyPendingKnockback();
 
@@ -97,7 +106,7 @@ namespace Game.Core.Systems
 
 
             if (_state.jumped && characterController.isGrounded)
-                _state.moveDirection.y = _state.playerJumpForce;
+                new PlayerJumpAction(_state.playerJumpForce).Trigger(_state);
             else
             {
                 _state.moveDirection.y = oldY;
@@ -183,6 +192,24 @@ namespace Game.Core.Systems
         private void Jumped(InputAction.CallbackContext _)
         {
             _state.jumped = true;
+        }
+
+        private void DashPressed(InputAction.CallbackContext _)
+        {
+            _state.dashPressed = true;
+        }
+
+        /// <summary>
+        /// Horizontal move-input direction in world space, or the player's forward if there is no input
+        /// </summary>
+        private Vector3 DashDirection()
+        {
+            Vector2 input = _actions.Default.Move.ReadValue<Vector2>();
+            if (input == Vector2.zero)
+                return _player.transform.forward;
+
+            Vector3 direction = _player.transform.right * input.x + _player.transform.forward * input.y;
+            return direction.normalized;
         }
     }
 }

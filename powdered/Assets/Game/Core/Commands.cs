@@ -9,6 +9,14 @@ namespace Game.Core
         public readonly Vector2 Direction;
         public MoveInput(Vector2 direction) => Direction = direction;
     }
+    /// <summary>
+    /// Asks to buy the upgrade tree node at NodeIndex (an index into GameState.UpgradeTree)
+    /// </summary>
+    public sealed class PurchaseUpgradeCommand : ICommand
+    {
+        public readonly int NodeIndex;
+        public PurchaseUpgradeCommand(int nodeIndex) => NodeIndex = nodeIndex;
+    }
     /* EXAMPLE:
     public sealed class TakeDamage : ICommand
     {
