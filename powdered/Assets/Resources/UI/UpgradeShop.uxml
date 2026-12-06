@@ -1,0 +1,22 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="UpgradeShop.uss" />
+    <ui:VisualElement name="shop-root" class="shop-root" style="display: none;">
+        <ui:VisualElement name="shop-header" class="shop-header">
+            <ui:Label name="shop-wave" text="WAVE 0 CLEARED" class="shop-header__title" />
+            <ui:VisualElement class="shop-header__stats">
+                <ui:VisualElement class="shop-stat">
+                    <ui:Label text="SOULS" class="shop-stat__caption" />
+                    <ui:Label name="shop-souls" text="0" class="shop-stat__value" />
+                </ui:VisualElement>
+                <ui:VisualElement class="shop-stat">
+                    <ui:Label text="ENEMY TOKENS" class="shop-stat__caption" />
+                    <ui:Label name="shop-tokens" text="R0 G0 B0" class="shop-stat__value" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:ScrollView name="shop-scroll" class="shop-scroll" mode="VerticalAndHorizontal">
+            <ui:VisualElement name="shop-tree" class="shop-tree" />
+        </ui:ScrollView>
+        <ui:Button name="shop-continue" text="CONTINUE  (TAB / ENTER)" class="shop-continue" />
+    </ui:VisualElement>
+</ui:UXML>

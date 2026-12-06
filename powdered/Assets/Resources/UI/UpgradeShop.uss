@@ -1,0 +1,175 @@
+/* End-of-wave upgrade shop. Reference resolution 1920x1080 (see GamePanelSettings). */
+
+.shop-root {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    padding: 40px;
+    background-color: rgba(0, 0, 0, 0.75);
+    align-items: center;
+}
+
+/* Header: title + souls / tokens */
+.shop-header {
+    width: 100%;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 24px;
+}
+
+.shop-header__title {
+    font-size: 48px;
+    color: rgb(255, 255, 255);
+    -unity-font-style: bold;
+    letter-spacing: 4px;
+    padding: 0;
+    margin: 0;
+}
+
+.shop-header__stats {
+    flex-direction: row;
+}
+
+.shop-stat {
+    align-items: flex-end;
+    margin-left: 40px;
+}
+
+.shop-stat__caption {
+    font-size: 18px;
+    color: rgba(255, 255, 255, 0.7);
+    -unity-font-style: bold;
+    letter-spacing: 4px;
+    padding: 0;
+    margin: 0;
+}
+
+.shop-stat__value {
+    font-size: 36px;
+    color: rgb(255, 255, 255);
+    -unity-font-style: bold;
+    padding: 0;
+    margin: 0;
+}
+
+/* Tree: one column per root branch, depth goes down */
+.shop-scroll {
+    flex-grow: 1;
+    width: 100%;
+}
+
+.shop-tree {
+    flex-direction: row;
+    justify-content: center;
+    align-items: flex-start;
+}
+
+.shop-column {
+    margin: 0 24px;
+}
+
+.shop-subtree {
+    align-items: center;
+}
+
+.shop-children {
+    flex-direction: row;
+    align-items: flex-start;
+    margin-top: 16px;
+}
+
+/* Node */
+.shop-node {
+    width: 220px;
+    margin: 0 8px;
+    padding: 10px 12px;
+    background-color: rgb(30, 30, 34);
+    border-width: 3px;
+    border-left-width: 8px;
+    border-color: rgb(80, 80, 90);
+    border-radius: 6px;
+    align-items: flex-start;
+    white-space: normal;
+}
+
+.shop-node--red { border-left-color: rgb(230, 70, 60); }
+.shop-node--green { border-left-color: rgb(80, 200, 100); }
+.shop-node--blue { border-left-color: rgb(70, 140, 240); }
+
+.shop-node__name {
+    font-size: 22px;
+    color: rgb(255, 255, 255);
+    -unity-font-style: bold;
+    padding: 0;
+    margin: 0 0 4px 0;
+}
+
+.shop-node__description {
+    font-size: 16px;
+    color: rgba(255, 255, 255, 0.8);
+    white-space: normal;
+    padding: 0;
+    margin: 0 0 6px 0;
+}
+
+.shop-node__cost {
+    font-size: 18px;
+    color: rgb(200, 170, 255);
+    -unity-font-style: bold;
+    padding: 0;
+    margin: 0;
+}
+
+.shop-node__tokens {
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.6);
+    padding: 0;
+    margin: 0;
+}
+
+/* Purchase states (set by UpgradeShopPresentationSystem.RefreshNodes) */
+.shop-node--available {
+    border-top-color: rgb(255, 255, 255);
+    border-right-color: rgb(255, 255, 255);
+    border-bottom-color: rgb(255, 255, 255);
+}
+
+.shop-node--available:hover {
+    background-color: rgb(55, 55, 65);
+}
+
+.shop-node--owned {
+    background-color: rgb(60, 50, 20);
+    border-top-color: rgb(240, 200, 80);
+    border-right-color: rgb(240, 200, 80);
+    border-bottom-color: rgb(240, 200, 80);
+}
+
+.shop-node--unaffordable .shop-node__cost {
+    color: rgb(230, 70, 60);
+}
+
+.shop-node--locked {
+    opacity: 0.4;
+}
+
+/* SetEnabled(false) dims buttons by default; owned / unaffordable nodes stay readable */
+.shop-node--owned:disabled,
+.shop-node--unaffordable:disabled {
+    opacity: 1;
+}
+
+.shop-node--locked:disabled {
+    opacity: 0.4;
+}
+
+.shop-continue {
+    margin-top: 24px;
+    padding: 12px 40px;
+    font-size: 24px;
+    -unity-font-style: bold;
+    letter-spacing: 2px;
+}

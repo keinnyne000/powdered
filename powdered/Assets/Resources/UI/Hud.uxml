@@ -3,6 +3,10 @@
     <ui:VisualElement name="hud-root" class="hud-root" picking-mode="Ignore">
         <ui:VisualElement name="counters" class="hud-counters" picking-mode="Ignore">
             <ui:VisualElement class="hud-counter" picking-mode="Ignore">
+                <ui:Label text="SOULS" class="hud-counter__caption" picking-mode="Ignore" />
+                <ui:Label name="soul-count" text="0" class="hud-counter__value" picking-mode="Ignore" />
+            </ui:VisualElement>
+            <ui:VisualElement class="hud-counter" picking-mode="Ignore">
                 <ui:Label text="KILLS" class="hud-counter__caption" picking-mode="Ignore" />
                 <ui:Label name="kill-count" text="0" class="hud-counter__value" picking-mode="Ignore" />
             </ui:VisualElement>

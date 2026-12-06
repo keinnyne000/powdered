@@ -17,6 +17,10 @@ namespace Game.Core
         public readonly int NodeIndex;
         public PurchaseUpgradeCommand(int nodeIndex) => NodeIndex = nodeIndex;
     }
+    /// <summary>
+    /// Closes the end-of-wave upgrade shop, resuming the simulation
+    /// </summary>
+    public sealed class CloseUpgradeShopCommand : ICommand { }
     /* EXAMPLE:
     public sealed class TakeDamage : ICommand
     {

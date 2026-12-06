@@ -23,6 +23,11 @@
                 _state.UpgradePurchaseRequests.Add(purchase.NodeIndex);
                 return;
             }
+            if (command is CloseUpgradeShopCommand)
+            {
+                _state.UpgradeShopOpen.Value = false;
+                return;
+            }
             return;
             if(command is MoveInput m && m.Direction != UnityEngine.Vector2.zero)
                 UnityEngine.Debug.Log($"Move: {m.Direction}");

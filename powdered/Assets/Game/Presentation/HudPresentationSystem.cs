@@ -15,6 +15,7 @@ namespace Game.Presentation
         readonly VisualElement _healthFill;
         readonly Label _healthLabel;
         readonly Label _killCount;
+        readonly Label _soulCount;
 
         public HudPresentationSystem(GameState state, VisualElement root)
         {
@@ -23,12 +24,15 @@ namespace Game.Presentation
             _healthFill = root.Q<VisualElement>("health-fill");
             _healthLabel = root.Q<Label>("health-label");
             _killCount = root.Q<Label>("kill-count");
+            _soulCount = root.Q<Label>("soul-count");
 
             _state.PlayerHealth.Subscribe(RefreshHealth);
             _state.KillCount.Subscribe(RefreshKills);
+            _state.Souls.Subscribe(RefreshSouls);
 
             RefreshHealth(_state.PlayerHealth.Value);
             RefreshKills(_state.KillCount.Value);
+            RefreshSouls(_state.Souls.Value);
         }
 
         public void Present(float deltaTime) { }
@@ -38,6 +42,7 @@ namespace Game.Presentation
         {
             _state.PlayerHealth.Unsubscribe(RefreshHealth);
             _state.KillCount.Unsubscribe(RefreshKills);
+            _state.Souls.Unsubscribe(RefreshSouls);
         }
 
         void RefreshHealth(float health)
@@ -48,5 +53,7 @@ namespace Game.Presentation
         }
 
         void RefreshKills(int kills) => _killCount.text = kills.ToString();
+
+        void RefreshSouls(int souls) => _soulCount.text = souls.ToString();
     }
 }

@@ -71,6 +71,8 @@ namespace Game.Core.Systems
                     _state.WaveActive = false;
                     _state.WaveIntermissionTimer = 0f;
                     new WaveEndedAction(_state.CurrentWave.Value).Trigger(_state);
+                    // Pauses the simulation (this system included) until the player closes the shop
+                    _state.UpgradeShopOpen.Value = true;
                 }
                 return;
             }

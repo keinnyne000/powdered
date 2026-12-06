@@ -35,31 +35,34 @@ namespace Game.Platform
             GameConfig = config;
             
             var input = new InputService();
+            // RegisterPausable: frozen while GameState.SimulationPaused (e.g. the upgrade shop is open)
             app.Register(new PlayerResetSystem(State)); // must stay FIRST: owns GameState.ResetRequested for the tick
             app.Register(new QuitSystem());
             app.Register(new KillCountSystem(State));
             app.Register(new LevelSpawnSystem(State, config));
             app.Register(new PlayerInputSystem(input, commands));
             app.Register(new CommandSystem(State, commands));
-            app.Register(new PlayerSystem(State, config));
-            app.Register(new FootstepSystem(State, config));
-            app.Register(new ViewmodelSystem(State, config)); // before GunSystem: provides the muzzle
-            app.Register(new ViewmodelBobSystem(State, config)); // after ViewmodelSystem, before GunSystem: muzzle fires from bobbed pose
-            app.Register(new GunSystem(State, input, config.StartingGun));
+            app.RegisterPausable(new PlayerSystem(State, config));
+            app.RegisterPausable(new FootstepSystem(State, config));
+            app.RegisterPausable(new ViewmodelSystem(State, config)); // before GunSystem: provides the muzzle
+            app.RegisterPausable(new ViewmodelBobSystem(State, config)); // after ViewmodelSystem, before GunSystem: muzzle fires from bobbed pose
+            app.RegisterPausable(new GunSystem(State, input, config.StartingGun));
             // Enemies
-            app.Register(new EnemySpawnSystem(State, config));
-            app.Register(new DroneMovementSystem(State, config));
-            app.Register(new DroneShootSystem(State, config));
-            app.Register(new ProjectileSystem(State));
-            app.Register(new PlayerHealthSystem(State, config));
-            app.Register(new EnemyReapSystem(State, config));
-            app.Register(new EnemyVisualsSystem(State, config));
+            app.RegisterPausable(new EnemySpawnSystem(State, config));
+            app.RegisterPausable(new DroneMovementSystem(State, config));
+            app.RegisterPausable(new DroneShootSystem(State, config));
+            app.RegisterPausable(new ProjectileSystem(State));
+            app.RegisterPausable(new PlayerHealthSystem(State, config));
+            app.RegisterPausable(new EnemyReapSystem(State, config));
+            app.RegisterPausable(new EnemyVisualsSystem(State, config));
             // Upgrades
             app.Register(new UpgradeSystem(State, config));
 
             // Presentation
             var hudRoot = UiDocumentFactory.Create("UI/Hud", app.transform);
             app.Register(new HudPresentationSystem(State, hudRoot));
+            var shopRoot = UiDocumentFactory.Create("UI/UpgradeShop", app.transform);
+            app.Register(new UpgradeShopPresentationSystem(State, commands, shopRoot));
             app.Register(new VfxSystem(State, new VfxState()));
             app.Register(new AudioSystem(State, new AudioState()));
         }
