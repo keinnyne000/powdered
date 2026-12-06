@@ -88,9 +88,29 @@ namespace Game.Core
 
         //PAUSE
         /// <summary>
+        /// True while the pause menu is shown. Opened/closed by CommandSystem (SetPauseMenuOpenCommand).
+        /// Can't open while UpgradeShopOpen
+        /// </summary>
+        public readonly Observable<bool> PauseMenuOpen = new(false);
+        /// <summary>
+        /// Set by CommandSystem (QuitGameCommand), read by QuitSystem
+        /// </summary>
+        public bool QuitRequested;
+        /// <summary>
         /// While true, App skips systems registered with RegisterPausable
         /// </summary>
-        public bool SimulationPaused => UpgradeShopOpen.Value;
+        public bool SimulationPaused => UpgradeShopOpen.Value || PauseMenuOpen.Value;
+
+        //SETTINGS
+        /// <summary>
+        /// Degrees turned per pixel of mouse movement. Loaded/saved by SettingsSystem, set by CommandSystem,
+        /// read by PlayerSystem. Not touched by PlayerResetSystem
+        /// </summary>
+        public readonly Observable<float> MouseSensitivity = new(0f);
+        /// <summary>
+        /// 0..1 global volume. Loaded/saved by SettingsSystem, set by CommandSystem, applied by AudioSystem
+        /// </summary>
+        public readonly Observable<float> MasterVolume = new(1f);
 
         //VIEWMODEL
         /// <summary>

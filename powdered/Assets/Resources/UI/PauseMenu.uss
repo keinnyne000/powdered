@@ -1,0 +1,69 @@
+/* Pause menu. Reference resolution 1920x1080 (see GamePanelSettings). */
+
+.pause-root {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.75);
+    align-items: center;
+    justify-content: center;
+}
+
+.pause-panel {
+    width: 520px;
+    align-items: stretch;
+}
+
+.pause-title {
+    font-size: 48px;
+    color: rgb(255, 255, 255);
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    letter-spacing: 4px;
+    padding: 0;
+    margin: 0 0 32px 0;
+}
+
+.pause-button {
+    margin: 8px 0;
+    padding: 12px 40px;
+    font-size: 24px;
+    -unity-font-style: bold;
+    letter-spacing: 2px;
+}
+
+/* Settings rows */
+.pause-setting {
+    margin-bottom: 24px;
+}
+
+.pause-setting__caption {
+    font-size: 18px;
+    color: rgba(255, 255, 255, 0.7);
+    -unity-font-style: bold;
+    letter-spacing: 4px;
+    padding: 0;
+    margin: 0 0 6px 0;
+}
+
+.pause-setting__row {
+    flex-direction: row;
+    align-items: center;
+}
+
+.pause-setting__slider {
+    flex-grow: 1;
+    margin: 0;
+}
+
+.pause-setting__value {
+    width: 80px;
+    font-size: 24px;
+    color: rgb(255, 255, 255);
+    -unity-font-style: bold;
+    -unity-text-align: middle-right;
+    padding: 0;
+    margin: 0 0 0 16px;
+}

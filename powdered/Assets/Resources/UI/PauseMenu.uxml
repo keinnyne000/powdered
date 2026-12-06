@@ -1,0 +1,29 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="PauseMenu.uss" />
+    <ui:VisualElement name="pause-root" class="pause-root" style="display: none;">
+        <ui:VisualElement name="pause-main" class="pause-panel">
+            <ui:Label text="PAUSED" class="pause-title" />
+            <ui:Button name="pause-resume" text="RESUME" class="pause-button" />
+            <ui:Button name="pause-settings" text="SETTINGS" class="pause-button" />
+            <ui:Button name="pause-quit" text="QUIT" class="pause-button" />
+        </ui:VisualElement>
+        <ui:VisualElement name="pause-settings-panel" class="pause-panel" style="display: none;">
+            <ui:Label text="SETTINGS" class="pause-title" />
+            <ui:VisualElement class="pause-setting">
+                <ui:Label text="MOUSE SENSITIVITY" class="pause-setting__caption" />
+                <ui:VisualElement class="pause-setting__row">
+                    <ui:Slider name="pause-sensitivity" low-value="0.01" high-value="1" value="0.15" class="pause-setting__slider" />
+                    <ui:Label name="pause-sensitivity-value" text="0.15" class="pause-setting__value" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement class="pause-setting">
+                <ui:Label text="MASTER VOLUME" class="pause-setting__caption" />
+                <ui:VisualElement class="pause-setting__row">
+                    <ui:Slider name="pause-volume" low-value="0" high-value="1" value="1" class="pause-setting__slider" />
+                    <ui:Label name="pause-volume-value" text="100%" class="pause-setting__value" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:Button name="pause-back" text="BACK" class="pause-button" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

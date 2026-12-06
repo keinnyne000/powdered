@@ -19,7 +19,12 @@ namespace Game.Presentation.Audio
             _state = state;
             _audio = audio;
             _root = new GameObject("Audio");
+
+            _state.MasterVolume.Subscribe(ApplyMasterVolume);
+            ApplyMasterVolume(_state.MasterVolume.Value);
         }
+
+        static void ApplyMasterVolume(float volume) => AudioListener.volume = volume;
 
         public void Present(float dt)
         {

@@ -46,8 +46,8 @@ namespace Game.Core.Systems
             //CAMERA
             // Mouse delta is already per-frame pixels, so no deltaTime here
             Vector2 mouseDelta = _actions.Default.Mouse.ReadValue<Vector2>();
-            float mouseX = mouseDelta.x * _config.MouseSensitivity;
-            float mouseY = -mouseDelta.y * _config.MouseSensitivity;
+            float mouseX = mouseDelta.x * _state.MouseSensitivity.Value;
+            float mouseY = -mouseDelta.y * _state.MouseSensitivity.Value;
 
             _state.yRotation += mouseX;
             _state.xRotation += mouseY;

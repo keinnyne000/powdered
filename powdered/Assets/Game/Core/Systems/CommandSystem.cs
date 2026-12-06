@@ -28,6 +28,27 @@
                 _state.UpgradeShopOpen.Value = false;
                 return;
             }
+            if (command is SetPauseMenuOpenCommand pause)
+            {
+                if (pause.Open && _state.UpgradeShopOpen.Value) return;
+                _state.PauseMenuOpen.Value = pause.Open;
+                return;
+            }
+            if (command is SetMouseSensitivityCommand sensitivity)
+            {
+                _state.MouseSensitivity.Value = UnityEngine.Mathf.Clamp(sensitivity.Value, SettingsSystem.MinSensitivity, SettingsSystem.MaxSensitivity);
+                return;
+            }
+            if (command is SetMasterVolumeCommand volume)
+            {
+                _state.MasterVolume.Value = UnityEngine.Mathf.Clamp01(volume.Value);
+                return;
+            }
+            if (command is QuitGameCommand)
+            {
+                _state.QuitRequested = true;
+                return;
+            }
             return;
             if(command is MoveInput m && m.Direction != UnityEngine.Vector2.zero)
                 UnityEngine.Debug.Log($"Move: {m.Direction}");

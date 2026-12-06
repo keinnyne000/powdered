@@ -39,7 +39,8 @@ namespace Game.Platform
             var input = new InputService();
             // RegisterPausable: frozen while GameState.SimulationPaused (e.g. the upgrade shop is open)
             app.Register(new PlayerResetSystem(State)); // must stay FIRST: owns GameState.ResetRequested for the tick
-            app.Register(new QuitSystem());
+            app.Register(new SettingsSystem(State, config)); // early: loads settings before anything reads them
+            app.Register(new QuitSystem(State));
             app.Register(new KillCountSystem(State));
             app.Register(new LevelSpawnSystem(State, config));
             app.Register(new PlayerInputSystem(input, commands));
@@ -65,6 +66,8 @@ namespace Game.Platform
             app.Register(new HudPresentationSystem(State, hudRoot));
             var shopRoot = UiDocumentFactory.Create("UI/UpgradeShop", app.transform);
             app.Register(new UpgradeShopPresentationSystem(State, commands, shopRoot));
+            var pauseRoot = UiDocumentFactory.Create("UI/PauseMenu", app.transform);
+            app.Register(new PauseMenuPresentationSystem(State, commands, pauseRoot));
             app.Register(new VfxSystem(State, new VfxState()));
             app.Register(new AudioSystem(State, new AudioState()));
             app.Register(new SkySystem(config, new SkyState()));

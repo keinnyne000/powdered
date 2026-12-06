@@ -21,6 +21,28 @@ namespace Game.Core
     /// Closes the end-of-wave upgrade shop, resuming the simulation
     /// </summary>
     public sealed class CloseUpgradeShopCommand : ICommand { }
+    /// <summary>
+    /// Opens or closes the pause menu. Opening is ignored while the upgrade shop is open
+    /// </summary>
+    public sealed class SetPauseMenuOpenCommand : ICommand
+    {
+        public readonly bool Open;
+        public SetPauseMenuOpenCommand(bool open) => Open = open;
+    }
+    public sealed class SetMouseSensitivityCommand : ICommand
+    {
+        public readonly float Value;
+        public SetMouseSensitivityCommand(float value) => Value = value;
+    }
+    public sealed class SetMasterVolumeCommand : ICommand
+    {
+        public readonly float Value;
+        public SetMasterVolumeCommand(float value) => Value = value;
+    }
+    /// <summary>
+    /// Quits the game (stops play mode in the editor)
+    /// </summary>
+    public sealed class QuitGameCommand : ICommand { }
     /* EXAMPLE:
     public sealed class TakeDamage : ICommand
     {
