@@ -37,7 +37,7 @@ namespace Game.Core.Systems
             }
 
             bool fell = _state.playerTransform.position.y < KillY;
-            bool dead = _state.PlayerHealth.Value <= 0f;
+            bool dead = _state.PlayerDead || _state.PlayerHealth.Value <= 0f;
             if (!fell && !dead) return;
 
             _state.ResetRequested = true;
@@ -128,6 +128,7 @@ namespace Game.Core.Systems
             _state.PermanentMaxHealthBonus = 0f;
             new PlayerStatsAction(_state).Trigger(_state);
             _state.PlayerHealth.Value = _state.Stats.MaxHealth.Value;
+            _state.PlayerDead = false;
         }
     }
 }

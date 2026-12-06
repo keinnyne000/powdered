@@ -18,6 +18,8 @@ namespace Game.Core
         public Transform playerTransform;
         public const float BasePlayerMaxHealth = 100f;
         public readonly Observable<float> PlayerHealth = new(BasePlayerMaxHealth);
+        // Set when health hits 0, so a heal later in the same tick can't undo the death. Cleared by PlayerResetSystem
+        public bool PlayerDead;
         /// <summary>
         /// Values upgrades can change. Recomputed by PlayerStatsAction on purchase and on run reset
         /// </summary>

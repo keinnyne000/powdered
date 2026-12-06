@@ -366,7 +366,10 @@ namespace Game.Core.Guns
 
             Debug.Log($"Player hit for {Damage}, health: {after}");
             if (before > 0f && after <= 0f)
-                Debug.Log("Player died");   // nothing handles death yet
+            {
+                Debug.Log("Player died");
+                state.PlayerDead = true;    // PlayerResetSystem resets the run next tick
+            }
 
             new PlayerDamagedAction(Attacker, Damage).Trigger(state);
         }
