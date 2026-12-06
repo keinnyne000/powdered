@@ -7,7 +7,7 @@
     right: 0;
     bottom: 0;
     padding: 40px;
-    background-color: rgba(0, 0, 0, 0.75);
+    background-color: rgba(0, 0, 0, 0.85);
     align-items: center;
 }
 
@@ -53,6 +53,55 @@
     -unity-font-style: bold;
     padding: 0;
     margin: 0;
+}
+
+/* Tabs: Player upgrades / Enemy upgrades (built-in TabView; reset to Player on open by UpgradeShopPresentationSystem) */
+.shop-tabs {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-height: 0;
+    width: 100%;
+}
+
+.shop-tabs .unity-tab-view__content-container,
+.shop-tab,
+.shop-tab .unity-tab__content-container {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-height: 0;
+}
+
+.shop-tabs .unity-tab-view__header-container {
+    margin-bottom: 16px;
+    border-bottom-width: 2px;
+    border-bottom-color: rgba(255, 255, 255, 0.2);
+}
+
+.shop-tab .unity-tab__header {
+    padding: 8px 24px;
+    margin-right: 8px;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.shop-tab .unity-tab__header-label {
+    font-size: 20px;
+    color: rgba(255, 255, 255, 0.5);
+    -unity-font-style: bold;
+    letter-spacing: 4px;
+    padding: 0;
+    margin: 0;
+}
+
+.shop-tab .unity-tab__header:hover .unity-tab__header-label {
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.shop-tab .unity-tab__header:checked .unity-tab__header-label {
+    color: rgb(255, 255, 255);
+}
+
+.shop-tab .unity-tab__header:checked .unity-tab__header-underline {
+    background-color: rgb(255, 255, 255);
 }
 
 /* Tree: one column per root branch, depth goes down */
@@ -175,19 +224,10 @@
 }
 
 /* Enemy upgrade paths: one row per color, scrolls horizontally (EnemyUpgradePathsPresentationSystem) */
-.enemy-section__title {
-    align-self: flex-start;
-    font-size: 18px;
-    color: rgba(255, 255, 255, 0.7);
-    -unity-font-style: bold;
-    letter-spacing: 4px;
-    padding: 0;
-    margin: 16px 0 8px 0;
-}
-
 .enemy-scroll {
-    flex-shrink: 0;
-    height: 330px;
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-height: 0;
     width: 100%;
 }
 

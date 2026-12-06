@@ -24,6 +24,7 @@ namespace Game.Presentation
         readonly ICommandSink _commands;
 
         readonly VisualElement _shopRoot;
+        readonly TabView _tabs;
         readonly VisualElement _tree;
         readonly Label _wave;
         readonly Label _souls;
@@ -38,6 +39,7 @@ namespace Game.Presentation
             _commands = commands;
 
             _shopRoot = root.Q<VisualElement>("shop-root");
+            _tabs = root.Q<TabView>("shop-tabs");
             _tree = root.Q<VisualElement>("shop-tree");
             _wave = root.Q<Label>("shop-wave");
             _souls = root.Q<Label>("shop-souls");
@@ -83,6 +85,8 @@ namespace Game.Presentation
             // The tree is regenerated on run reset, so rebuild it every time the shop opens
             if (open)
             {
+                // Always open on the Player tab
+                _tabs.selectedTabIndex = 0;
                 RebuildTree();
                 RefreshNodes();
             }
