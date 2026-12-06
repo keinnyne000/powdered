@@ -15,7 +15,7 @@ namespace Game.Core.Systems
         public float maxSpeed = 3f;
         [Tooltip("How far (flat distance) the drone hovers from the player")]
         public float followDistance = 12f;
-        [Tooltip("How far above the player's center the drone hovers")]
+        [Tooltip("Drones below this height above the player's center climb to it. Drones above it hold altitude")]
         public float hoverHeight = 2f;
         [Tooltip("Start slowing down this far from the hover spot so the drone doesn't overshoot")]
         public float slowDownDistance = 2f;
@@ -35,6 +35,23 @@ namespace Game.Core.Systems
         public float avoidStrength = 2f;
         [Tooltip("Extra upward push when a wall is head-on")]
         public float climbBias = 1.5f;
+
+        [Header("Collision")]
+        [Tooltip("Radius of the drone's body when sliding along walls. Match the prefab collider")]
+        public float collisionRadius = 0.5f;
+        [Tooltip("Gap kept between the drone and walls")]
+        public float skinWidth = 0.05f;
+
+        [Header("Separation")]
+        [Tooltip("Drones closer than this push away from each other")]
+        public float separationRadius = 3f;
+        public float separationStrength = 2f;
+
+        [Header("Bob")]
+        [Tooltip("Vertical bob distance either side of the hover height")]
+        public float bobAmplitude = 0.4f;
+        [Tooltip("Bob cycles per second")]
+        public float bobFrequency = 0.25f;
 
         [Header("Shooting")]
         public GameObject projectilePrefab;
@@ -66,12 +83,16 @@ namespace Game.Core.Systems
             public Vector3 velocity;
             public PidController pid;
             public bool touching;
+            public float bobPhase;
+            public Collider body;   // used to push the drone back out of walls
         }
 
         readonly GameState _state;
         readonly DroneConfig _cfg;
         readonly Dictionary<EnemyObject, DroneData> _drones = new();
         readonly Vector3[] _whiskers = new Vector3[5];
+        readonly List<Vector3> _dronePositions = new();
+        readonly Collider[] _overlaps = new Collider[8];
 
         public DroneMovementSystem(GameState state, GameConfig config)
         {
@@ -96,13 +117,24 @@ namespace Game.Core.Systems
             // The player's transform is at their feet, their body center is about 1 unit up
             Vector3 playerCenter = _state.playerTransform.position + Vector3.up;
 
+            // Snapshot positions before anyone moves, so separation doesn't depend on update order
+            _dronePositions.Clear();
+            foreach (var drone in drones)
+                if (!_state.DeadEnemies.Contains(drone))
+                    _dronePositions.Add(drone.transform.position);
+
             foreach (var drone in drones)
             {
                 if (_state.DeadEnemies.Contains(drone)) continue;
 
                 if (!_drones.TryGetValue(drone, out var data))
                 {
-                    data = new DroneData { pid = new PidController(_cfg.kp, _cfg.ki, _cfg.kd) };
+                    data = new DroneData
+                    {
+                        pid = new PidController(_cfg.kp, _cfg.ki, _cfg.kd),
+                        bobPhase = UnityEngine.Random.Range(0f, Mathf.PI * 2f),
+                        body = drone.GetComponentInChildren<Collider>(),
+                    };
                     _drones[drone] = data;
                 }
 
@@ -115,13 +147,20 @@ namespace Game.Core.Systems
         {
             Vector3 pos = drone.transform.position;
 
-            // Hover on a ring around the player at followDistance, hoverHeight above their center.
-            // Only the flat (XZ) direction is used, so the hover height stays steady and the
-            // drone doesn't creep upward.
+            // Hover on a ring around the player at followDistance. Only the flat (XZ) direction
+            // is used for the ring; height is handled separately below.
             Vector3 flat = pos - playerCenter;
             flat.y = 0f;
             Vector3 awayDir = flat.sqrMagnitude > 0.001f ? flat.normalized : Vector3.forward;
-            Vector3 target = playerCenter + awayDir * _cfg.followDistance + Vector3.up * _cfg.hoverHeight;
+            Vector3 target = playerCenter + awayDir * _cfg.followDistance;
+
+            // Only climb when below the hover height. Above it, hold current altitude.
+            float hoverY = playerCenter.y + _cfg.hoverHeight;
+            target.y = pos.y < hoverY ? hoverY : pos.y;
+
+            // Slow per-drone bob so a group doesn't sit at one height
+            data.bobPhase += Mathf.PI * 2f * _cfg.bobFrequency * dt;
+            target.y += Mathf.Sin(data.bobPhase) * _cfg.bobAmplitude;
 
             Vector3 toTarget = target - pos;
             float targetDist = toTarget.magnitude;
@@ -141,11 +180,84 @@ namespace Game.Core.Systems
                 wantedVelocity = dir * _cfg.maxSpeed * arrive;
             }
 
+            // Added after arrive so drones still spread out while sitting at the hover spot
+            wantedVelocity += Separation(pos) * (_cfg.separationStrength * _cfg.maxSpeed);
+
             // PID: error is (velocity we want) - (velocity we have), output is acceleration
             Vector3 accel = data.pid.Update(wantedVelocity - data.velocity, dt);
             data.velocity = Vector3.ClampMagnitude(data.velocity + accel * dt, _cfg.maxSpeed);
 
-            drone.transform.position = pos + data.velocity * dt;
+            drone.transform.position = ResolveMove(pos, data, dt);
+        }
+
+        /// <summary>
+        /// Push away from nearby drones, stronger the closer they are
+        /// </summary>
+        Vector3 Separation(Vector3 pos)
+        {
+            Vector3 push = Vector3.zero;
+            float r = _cfg.separationRadius;
+            foreach (var other in _dronePositions)
+            {
+                Vector3 away = pos - other;
+                float d = away.magnitude;
+                if (d >= r || d < 0.0001f) continue;   // too far, or this drone itself
+                push += away / d * (1f - d / r);
+            }
+            return push;
+        }
+
+        /// <summary>
+        /// Moves along the velocity but slides along walls instead of passing through them,
+        /// then pushes out of anything it still overlaps
+        /// </summary>
+        Vector3 ResolveMove(Vector3 pos, DroneData data, float dt)
+        {
+            Vector3 step = data.velocity * dt;
+            float radius = _cfg.collisionRadius;
+            float skin = _cfg.skinWidth;
+            // The body collider may be offset from the root; pos is the root's position before moving
+            Vector3 bodyOffset = data.body != null ? data.body.transform.position - pos : Vector3.zero;
+
+            // Up to 3 casts: one straight, two slides for corners
+            for (int i = 0; i < 3 && step.sqrMagnitude > 0.000001f; i++)
+            {
+                float dist = step.magnitude;
+                Vector3 dir = step / dist;
+                if (!Physics.SphereCast(pos, radius, dir, out var hit, dist + skin,
+                        _cfg.obstacleMask, QueryTriggerInteraction.Ignore))
+                {
+                    pos += step;
+                    break;
+                }
+
+                float travel = Mathf.Max(0f, hit.distance - skin);
+                pos += dir * travel;
+
+                // Slide: drop the part of the remaining step and the velocity that goes into the wall
+                step = Vector3.ProjectOnPlane(dir * (dist - travel), hit.normal);
+                data.velocity = Vector3.ProjectOnPlane(data.velocity, hit.normal);
+            }
+
+            // Safety net for drones already inside geometry (spawned in a wall, SphereCast misses starting overlaps)
+            if (data.body != null)
+            {
+                int count = Physics.OverlapSphereNonAlloc(pos, radius, _overlaps,
+                    _cfg.obstacleMask, QueryTriggerInteraction.Ignore);
+                for (int i = 0; i < count; i++)
+                {
+                    // Test the body where it will be after this move
+                    if (Physics.ComputePenetration(data.body, pos + bodyOffset, data.body.transform.rotation,
+                            _overlaps[i], _overlaps[i].transform.position, _overlaps[i].transform.rotation,
+                            out var pushDir, out var pushDist))
+                    {
+                        pos += pushDir * (pushDist + skin);
+                        data.velocity = Vector3.ProjectOnPlane(data.velocity, pushDir);
+                    }
+                }
+            }
+
+            return pos;
         }
 
         /// <summary>

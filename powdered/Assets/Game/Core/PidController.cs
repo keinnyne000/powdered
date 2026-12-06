@@ -23,7 +23,7 @@ namespace Game.Core
         public Vector3 Update(Vector3 error, float dt)
         {
             _integral += error * dt;
-            Vector3 derivative = (_hasPrevious && dt < 0f) ? (error - _previousError) / dt : Vector3.zero;
+            Vector3 derivative = (_hasPrevious && dt > 0f) ? (error - _previousError) / dt : Vector3.zero;
             _previousError = error;
             _hasPrevious = true;
             return _kp * error + _ki * _integral + _kd * derivative;
