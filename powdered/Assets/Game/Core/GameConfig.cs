@@ -43,6 +43,10 @@ namespace Game.Core
         [Tooltip("Health restored per second once regenerating")]
         [SerializeField, Min(0f)] private float healthRegenPerSecond = 25f;
 
+        [Header("Viewmodel")]
+        [Tooltip("Field of view of the overlay camera that draws the first-person gun")]
+        [SerializeField, Range(30f, 110f)] private float viewmodelFov = 60f;
+
 
         // This pattern exposes a read only method to get each field
         public GameObject PlayerPrefab => playerPrefab;
@@ -50,6 +54,7 @@ namespace Game.Core
         public LevelData LevelData => levelData;
         public float HealthRegenDelay => healthRegenDelay;
         public float HealthRegenPerSecond => healthRegenPerSecond;
+        public float ViewmodelFov => viewmodelFov;
 
 
 

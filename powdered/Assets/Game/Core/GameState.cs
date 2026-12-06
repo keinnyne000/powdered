@@ -58,6 +58,20 @@ namespace Game.Core
         // Hits in a row without missing. Reset on a miss. Used by Combo Power
         public int ComboHits;
 
+        //VIEWMODEL
+        /// <summary>
+        /// Spawned first-person gun, parented to the main camera. Managed by ViewmodelSystem. Null if none
+        /// </summary>
+        public GameObject Viewmodel;
+        /// <summary>
+        /// The gun Viewmodel was spawned for. ViewmodelSystem respawns when this differs from CurrentGun
+        /// </summary>
+        public GunDefinition ViewmodelGun;
+        /// <summary>
+        /// Where player projectiles spawn. Read by GunSystem. Null = fire from the camera
+        /// </summary>
+        public Transform ViewmodelMuzzle;
+
         //GUN PARTS (upgrades)
         public int EnemiesKilled;
         public readonly List<GunPart> GunParts = new();

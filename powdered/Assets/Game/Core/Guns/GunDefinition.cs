@@ -43,6 +43,10 @@ namespace Game.Core.Guns
         [SerializeField] private AudioClip fireSound;
         [SerializeField, Range(0f, 1f)] private float fireVolume = 1f;
 
+        [Header("Viewmodel")]
+        [Tooltip("First-person model. Needs a child named 'Muzzle'. Must not contain colliders")]
+        [SerializeField] private GameObject viewmodelPrefab;
+
         public float FireRate => fireRate;
         public bool Automatic => automatic;
         public float SecondsBetweenShots => 1f / fireRate;
@@ -59,5 +63,6 @@ namespace Game.Core.Guns
         public VfxDefinition ImpactVfx => impactVfx;
         public AudioClip FireSound => fireSound;
         public float FireVolume => fireVolume;
+        public GameObject ViewmodelPrefab => viewmodelPrefab;
     }
 }

@@ -28,3 +28,4 @@ MonoBehaviour:
   impactVfx: {fileID: 11400000, guid: 0105700f512db904ab49308e601dfbee, type: 2}
   fireSound: {fileID: 8300000, guid: d7088e97b82755743b74474c68c867d9, type: 3}
   fireVolume: 1
+  viewmodelPrefab: {fileID: 1129230280508454347, guid: 9f02bf355a3c94b409f9c5baee286520, type: 3}

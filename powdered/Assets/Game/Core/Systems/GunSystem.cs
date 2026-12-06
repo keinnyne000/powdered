@@ -47,7 +47,25 @@ namespace Game.Core.Systems
             if (_state.CurrentGun.FireSound != null)
                 _audio.PlayOneShot(_state.CurrentGun.FireSound, _state.CurrentGun.FireVolume);
 
-            var shot = new ShootGameAction(_state.CurrentGun, camera.transform.position, camera.transform.forward);
+            Vector3 eye = camera.transform.position;
+            Vector3 forward = camera.transform.forward;
+            GunDefinition gun = _state.CurrentGun;
+
+            // Where the crosshair is pointing
+            Vector3 aimPoint = Physics.Raycast(eye, forward, out RaycastHit aimHit, gun.MaxRange, gun.HitMask, QueryTriggerInteraction.Ignore)
+                ? aimHit.point
+                : eye + forward * gun.MaxRange;
+
+            // Fire from the muzzle, unless something is between the eye and the muzzle (hugging a wall)
+            Vector3 origin = _state.ViewmodelMuzzle != null ? _state.ViewmodelMuzzle.position : eye;
+            if (origin != eye && Physics.Linecast(eye, origin, gun.HitMask, QueryTriggerInteraction.Ignore))
+                origin = eye;
+
+            Vector3 direction = (aimPoint - origin).normalized;
+            if (Vector3.Dot(direction, forward) <= 0f) // aim point is behind the muzzle (point blank)
+                direction = forward;
+
+            var shot = new ShootGameAction(gun, origin, direction);
             shot.Trigger(_state);
 
             // Set after the shot so Fire Rate gun parts can speed it up

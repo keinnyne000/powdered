@@ -159,7 +159,6 @@ namespace Game.Core.Systems
 
                 if (Physics.CapsuleCast(playerPosition + Vector3.up * 0.5f, headPosition - Vector3.up * 0.5f, characterController.radius, _state.moveDirection, out RaycastHit hitInfo, 0.1f))
                 {
-                    Debug.Log(hitInfo.normal + " " + _state.moveDirection.y);
                     _state.moveDirection = Vector3.Project(new Vector3(_state.moveDirection.x, 0, _state.moveDirection.z), new Vector3(-hitInfo.normal.z, 0, hitInfo.normal.x));
                 }
             }
