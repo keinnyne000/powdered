@@ -1,3 +1,4 @@
+using Game.Core.Audio;
 using Game.Core.Guns;
 using UnityEngine;
 
@@ -10,14 +11,11 @@ namespace Game.Core.Systems
     {
         readonly GameState _state;
         readonly IInputSource _input;
-        readonly AudioSource _audio;
 
         public GunSystem(GameState state, IInputSource input, GunDefinition gun)
         {
             _input = input;
-            
-            _audio = new GameObject("GunAudio").AddComponent<AudioSource>();
-            _audio.playOnAwake = false;
+
             if (gun == null)
                 Debug.LogWarning("GunSystem: no Starting Gun set on GameConfig, shooting is disabled");
             _state = state;
@@ -44,8 +42,8 @@ namespace Game.Core.Systems
 
             
 
-            if (_state.CurrentGun.FireSound != null)
-                _audio.PlayOneShot(_state.CurrentGun.FireSound, _state.CurrentGun.FireVolume);
+            if (_state.CurrentGun.FireAudio != null)
+                _state.AudioRequests.Add(new AudioRequest(_state.CurrentGun.FireAudio));
 
             Vector3 eye = camera.transform.position;
             Vector3 forward = camera.transform.forward;

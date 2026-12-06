@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Game.Core.Audio;
 using Game.Core.Enemies;
 using Game.Core.Guns;
 using Game.Core.Projectiles;
@@ -181,6 +182,12 @@ namespace Game.Core
         /// Effects requested THIS TICK by any system. Drained and cleared by VfxSystem
         /// </summary>
         public readonly List<VfxRequest> VfxRequests = new();
+
+        // AUDIO
+        /// <summary>
+        /// Sounds requested THIS TICK by any system. Drained and cleared by AudioSystem
+        /// </summary>
+        public readonly List<AudioRequest> AudioRequests = new();
     }
 }
 

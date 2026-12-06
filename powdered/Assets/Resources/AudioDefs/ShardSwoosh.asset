@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 98be2569579bfa849aba94c30d5b7e15, type: 3}
+  m_Name: ShardSwoosh
+  m_EditorClassIdentifier: Game.Core::Game.Core.Audio.AudioDefinition
+  clip: {fileID: 8300000, guid: 9274ae1178245fb4695a8bb6dae8f392, type: 3}
+  volume: 1
+  pitch: 1.64
+  startOffset: 0.3
+  endOffset: 0.3

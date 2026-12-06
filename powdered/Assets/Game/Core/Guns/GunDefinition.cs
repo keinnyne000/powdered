@@ -1,3 +1,4 @@
+using Game.Core.Audio;
 using Game.Core.Vfx;
 using UnityEngine;
 using UnityEngine.Serialization;
@@ -40,8 +41,8 @@ namespace Game.Core.Guns
         [SerializeField] private VfxDefinition impactVfx;
 
         [Header("Audio")]
-        [SerializeField] private AudioClip fireSound;
-        [SerializeField, Range(0f, 1f)] private float fireVolume = 1f;
+        [Tooltip("Played on each shot. Optional")]
+        [SerializeField] private AudioDefinition fireAudio;
 
         [Header("Viewmodel")]
         [Tooltip("First-person model. Needs a child named 'Muzzle'. Must not contain colliders")]
@@ -61,8 +62,7 @@ namespace Game.Core.Guns
         public float Damage => damage;
         public float HitForce => hitForce;
         public VfxDefinition ImpactVfx => impactVfx;
-        public AudioClip FireSound => fireSound;
-        public float FireVolume => fireVolume;
+        public AudioDefinition FireAudio => fireAudio;
         public GameObject ViewmodelPrefab => viewmodelPrefab;
     }
 }
