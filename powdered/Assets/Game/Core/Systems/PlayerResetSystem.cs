@@ -63,6 +63,7 @@ namespace Game.Core.Systems
             _state.knockbackVelocity = Vector3.zero;
             _state.PendingKnockback = Vector3.zero;
             _state.jumped = false;
+            _state.AirJumpsRemaining = 0;
             _state.dashPressed = false;
         }
 

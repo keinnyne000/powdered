@@ -49,6 +49,10 @@ namespace Game.Core
         public Vector3 moveDirection;
         public bool jumped;
         /// <summary>
+        /// Jumps left before landing. Refilled from Stats.AirJumps while grounded by PlayerSystem
+        /// </summary>
+        public int AirJumpsRemaining;
+        /// <summary>
         /// Dash was pressed since the last tick. Set by PlayerSystem's input callback, consumed in its Tick
         /// </summary>
         public bool dashPressed;

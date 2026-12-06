@@ -70,7 +70,12 @@ namespace Game.Core.Systems
             //MOVEMENT
             // Vector2 moveVector = _actions.Default.Move.ReadValue<Vector2>();
 
-            if (!characterController.isGrounded)
+            if (characterController.isGrounded)
+                _state.AirJumpsRemaining = _state.Stats.AirJumps;
+
+            // A press in mid-air is kept only if there's an air jump to spend
+            bool airJump = _state.jumped && !characterController.isGrounded && _state.AirJumpsRemaining > 0;
+            if (!characterController.isGrounded && !airJump)
             {
                 _state.jumped = false;
             }
@@ -90,7 +95,17 @@ namespace Game.Core.Systems
 
 
             if (_state.jumped && characterController.isGrounded)
+            {
+                // Cleared so the same press isn't spent again as an air jump next tick
+                _state.jumped = false;
                 new PlayerJumpAction(_config.JumpForce).Trigger(_state);
+            }
+            else if (airJump)
+            {
+                _state.jumped = false;
+                _state.AirJumpsRemaining--;
+                new PlayerJumpAction(_config.JumpForce).Trigger(_state);
+            }
             else
             {
                 _state.moveDirection.y = oldY;
