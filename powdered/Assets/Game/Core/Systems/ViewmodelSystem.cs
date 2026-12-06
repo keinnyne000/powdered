@@ -75,6 +75,7 @@ namespace Game.Core.Systems
                     child.gameObject.layer = _layer;
 
             _state.Viewmodel = viewmodel;
+            _state.ViewmodelRestPosition = viewmodel.transform.localPosition;
             _state.ViewmodelMuzzle = viewmodel.transform.Find(MuzzleName);
             if (_state.ViewmodelMuzzle == null)
                 Debug.LogWarning($"ViewmodelSystem: '{prefab.name}' has no direct child named '{MuzzleName}', firing from the camera");

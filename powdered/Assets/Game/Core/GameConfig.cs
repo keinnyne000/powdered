@@ -42,6 +42,14 @@ namespace Game.Core
         [Header("Viewmodel")]
         [Tooltip("Field of view of the overlay camera that draws the first-person gun")]
         [SerializeField, Range(30f, 110f)] private float viewmodelFov = 60f;
+        [Tooltip("Local-space bob offset (x sideways, y vertical) at the reference speed")]
+        [SerializeField] private Vector2 bobAmplitude = new Vector2(0.015f, 0.01f);
+        [Tooltip("Sideways bob cycles per meter walked. Vertical bobs twice per cycle")]
+        [SerializeField, Min(0f)] private float bobCyclesPerMeter = 0.25f;
+        [Tooltip("Horizontal speed at which the bob reaches full amplitude")]
+        [SerializeField, Min(0.01f)] private float bobReferenceSpeed = 5.5f;
+        [Tooltip("How fast the bob eases in/out (weight per second)")]
+        [SerializeField, Min(0f)] private float bobBlendSpeed = 8f;
 
 
         // This pattern exposes a read only method to get each field
@@ -51,6 +59,10 @@ namespace Game.Core
         public float HealthRegenDelay => healthRegenDelay;
         public float HealthRegenPerSecond => healthRegenPerSecond;
         public float ViewmodelFov => viewmodelFov;
+        public Vector2 BobAmplitude => bobAmplitude;
+        public float BobCyclesPerMeter => bobCyclesPerMeter;
+        public float BobReferenceSpeed => bobReferenceSpeed;
+        public float BobBlendSpeed => bobBlendSpeed;
 
 
 

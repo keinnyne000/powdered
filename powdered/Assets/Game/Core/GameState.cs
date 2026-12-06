@@ -69,6 +69,18 @@ namespace Game.Core
         /// Where player projectiles spawn. Read by GunSystem. Null = fire from the camera
         /// </summary>
         public Transform ViewmodelMuzzle;
+        /// <summary>
+        /// The viewmodel prefab's authored local pose. Set by ViewmodelSystem on spawn, bob offsets from it
+        /// </summary>
+        public Vector3 ViewmodelRestPosition;
+        /// <summary>
+        /// Bob sin phase in radians, advanced by horizontal speed. Managed by ViewmodelBobSystem
+        /// </summary>
+        public float ViewmodelBobPhase;
+        /// <summary>
+        /// 0..1 smoothed bob amplitude scale. Fades out while airborne/idle. Managed by ViewmodelBobSystem
+        /// </summary>
+        public float ViewmodelBobWeight;
 
         //KILLS
         public int EnemiesKilled;
