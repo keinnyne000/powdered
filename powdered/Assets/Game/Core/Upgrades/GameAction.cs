@@ -495,6 +495,30 @@ namespace Game.Core.Guns
             state.EnemyTokens.Value -= EnemyUpgradeSystem.EffectiveCost(Upgrade, state);
             state.EnemyUpgradeSteps[StepIndex].Acquired = true;
             state.EnemyModifiers.Add(Upgrade.CreateModifier());
+            new EnemyStatsAction().Trigger(state);
+        }
+    }
+
+    /// <summary>
+    /// Recomputes GameState.EnemyStats from base values. Enemy upgrades add to the fields.
+    /// Triggered by EnemyUpgradeAcquiredAction and by PlayerResetSystem on run reset.
+    /// </summary>
+    public class EnemyStatsAction : GameAction
+    {
+        public float MoveSpeedMultiplier = 1f;
+        public float WaveSizeMultiplier = 1f;
+        public float HealthRegenPerSecond;
+        public float ShieldRegenPerSecond;
+
+        protected override List<Modifier> GetModifiers(GameState state) => state.EnemyModifiers;
+
+        protected override void Apply(GameState state)
+        {
+            var stats = state.EnemyStats;
+            stats.MoveSpeedMultiplier = Mathf.Max(0f, MoveSpeedMultiplier);
+            stats.WaveSizeMultiplier = Mathf.Max(0f, WaveSizeMultiplier);
+            stats.HealthRegenPerSecond = Mathf.Max(0f, HealthRegenPerSecond);
+            stats.ShieldRegenPerSecond = Mathf.Max(0f, ShieldRegenPerSecond);
         }
     }
 

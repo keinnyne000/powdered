@@ -55,6 +55,7 @@ namespace Game.Platform
             app.RegisterPausable(new ProcShotSystem(State)); // before ProjectileSystem: its shards spawn this tick
             app.RegisterPausable(new ProjectileSystem(State));
             app.RegisterPausable(new PlayerHealthSystem(State, config));
+            app.RegisterPausable(new EnemyRegenSystem(State)); // before EnemyReapSystem: enemies killed this tick aren't healed
             app.RegisterPausable(new EnemyReapSystem(State, config));
             app.RegisterPausable(new EnemyVisualsSystem(State, config));
             // Upgrades

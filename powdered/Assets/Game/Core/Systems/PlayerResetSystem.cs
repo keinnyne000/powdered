@@ -124,6 +124,7 @@ namespace Game.Core.Systems
             _state.KillHasteUntil = 0f;
 
             _state.EnemyModifiers.Clear();
+            new EnemyStatsAction().Trigger(_state);
 
             _state.PermanentMaxHealthBonus = 0f;
             new PlayerStatsAction(_state).Trigger(_state);

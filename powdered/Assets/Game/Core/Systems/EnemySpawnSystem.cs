@@ -111,8 +111,8 @@ namespace Game.Core.Systems
             var zones = FindFittingZones(cfg);
             if (zones.Count == 0) return false;
 
-            int count = cfg.baseEnemyCount + waveIndex * cfg.enemiesPerWave;
-            int groups = Mathf.Clamp(cfg.groupCount, 1, count);
+            int count = Mathf.CeilToInt((cfg.baseEnemyCount + waveIndex * cfg.enemiesPerWave) *
+                                        _state.EnemyStats.WaveSizeMultiplier);            int groups = Mathf.Clamp(cfg.groupCount, 1, count);
             float r = cfg.groupScatterRadius;
 
             for (int g = 0; g < groups; g++)

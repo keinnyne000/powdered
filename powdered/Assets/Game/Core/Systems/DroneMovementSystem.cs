@@ -162,6 +162,7 @@ namespace Game.Core.Systems
         void Move(EnemyObject drone, DroneData data, Vector3 playerCenter, float dt)
         {
             Vector3 pos = drone.transform.position;
+            float maxSpeed = _cfg.maxSpeed * _state.EnemyStats.MoveSpeedMultiplier;
 
             // Hover on a ring around the player at followDistance. Only the flat (XZ) direction
             // is used for the ring; height is handled separately below.
@@ -193,15 +194,15 @@ namespace Game.Core.Systems
 
                 // Ease off near the hover spot so the PID doesn't overshoot
                 float arrive = Mathf.Clamp01(targetDist / _cfg.slowDownDistance);
-                wantedVelocity = dir * _cfg.maxSpeed * arrive;
+                wantedVelocity = dir * maxSpeed * arrive;
             }
 
             // Added after arrive so drones still spread out while sitting at the hover spot
-            wantedVelocity += Separation(pos) * (_cfg.separationStrength * _cfg.maxSpeed);
+            wantedVelocity += Separation(pos) * (_cfg.separationStrength * maxSpeed);
 
             // PID: error is (velocity we want) - (velocity we have), output is acceleration
             Vector3 accel = data.pid.Update(wantedVelocity - data.velocity, dt);
-            data.velocity = Vector3.ClampMagnitude(data.velocity + accel * dt, _cfg.maxSpeed);
+            data.velocity = Vector3.ClampMagnitude(data.velocity + accel * dt, maxSpeed);
 
             drone.transform.position = ResolveMove(pos, data, dt);
         }

@@ -19,7 +19,7 @@ namespace Game.Core.Enemies
     {
         [HideInInspector] public float currentHealth = -1;
         [HideInInspector] public float maxHealth = -1;
-        // Absorbs damage before health. Never regenerates. 0 = no shield
+        // Absorbs damage before health. Refilled by EnemyRegenSystem and on-hit enemy upgrades. 0 = no shield
         [HideInInspector] public float shieldHealth = 0;
         [HideInInspector] public float maxShield = 0;
         // Times the player has damaged this enemy. Incremented by EnemyDamagedAction

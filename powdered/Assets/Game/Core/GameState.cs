@@ -76,6 +76,10 @@ namespace Game.Core
         public readonly List<Modifier> PlayerModifiers = new();
         // Upgrades shared by every enemy
         public readonly List<Modifier> EnemyModifiers = new();
+        /// <summary>
+        /// Values enemy upgrades can change. Recomputed by EnemyStatsAction on acquisition and on run reset
+        /// </summary>
+        public readonly EnemyStats EnemyStats = new();
 
         //UPGRADES
         /// <summary>
@@ -278,6 +282,21 @@ namespace Game.Core
         public int EnemyLookaheadBonus;
         // Added to every color an enemy upgrade already costs
         public int EnemyCostSurcharge;
+    }
+
+    /// <summary>
+    /// Enemy values upgrades can change. Written only by EnemyStatsAction.Apply
+    /// </summary>
+    public class EnemyStats
+    {
+        // Scales DroneConfig.maxSpeed. 1 = normal
+        public float MoveSpeedMultiplier = 1f;
+        // Scales the number of enemies in a wave. 1 = normal
+        public float WaveSizeMultiplier = 1f;
+        // Fraction of max health regenerated per second. Applied by EnemyRegenSystem
+        public float HealthRegenPerSecond;
+        // Fraction of max health regenerated as shield per second, up to maxShield. Applied by EnemyRegenSystem
+        public float ShieldRegenPerSecond;
     }
 }
 
