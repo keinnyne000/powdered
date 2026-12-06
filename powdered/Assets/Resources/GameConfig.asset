@@ -40,9 +40,11 @@ MonoBehaviour:
     bobAmplitude: 0.4
     bobFrequency: 0.25
     projectilePrefab: {fileID: 1367999073698067882, guid: 18cbbfbe7016bec44b2360b8d312e3ce, type: 3}
-    fireInterval: 2
-    fireRange: 20
-    projectileSpeed: 12
+    fireInterval: 3
+    fireRange: 25
+    leadIterations: 5
+    aimSpreadDegrees: 2
+    projectileSpeed: 14
     projectileDamage: 34
     projectileRadius: 0.2
     projectileLifetime: 6

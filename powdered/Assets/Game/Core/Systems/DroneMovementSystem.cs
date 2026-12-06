@@ -63,6 +63,14 @@ namespace Game.Core.Systems
         public float fireInterval = 2f;
         [Tooltip("Drones only shoot when the player is within this distance")]
         public float fireRange = 20f;
+        [Tooltip("Euler steps used to predict where the player will be. 0 = aim at the current position")]
+        [Min(0)] public int leadIterations = 3;
+        [Tooltip("Scales the player's vertical velocity when leading. Low values stop jumps throwing the aim off")]
+        [Range(0f, 1f)] public float verticalLeadScale = 0.2f;
+        [Tooltip("Where to aim between the player (0) and the full predicted position (1)")]
+        [Range(0f, 1f)] public float leadFraction = 0.5f;
+        [Tooltip("Max random degrees the shot is turned off the predicted aim")]
+        [Min(0f)] public float aimSpreadDegrees = 3f;
         [Tooltip("Projectile speed in units per second")]
         public float projectileSpeed = 12f;
         public float projectileDamage = 10f;
