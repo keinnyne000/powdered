@@ -26,18 +26,11 @@ namespace Game.Core
 
 
         //Camera
-        public float sensX;
-        public float sensY;
         public float xRotation;
         public float yRotation;
 
-        //Movement
+        //Movement (tuning lives in GameConfig)
         public Vector2 playerSpeed;
-        public float maxWalkSpeed;
-        public float playerAcceleration;
-        public float playerFriction;
-        public float playerJumpForce;
-        public float playerGravity;
         public Vector3 moveDirection;
         public bool jumped;
         /// <summary>

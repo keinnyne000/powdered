@@ -41,7 +41,7 @@ namespace Game.Platform
             app.Register(new LevelSpawnSystem(State, config));
             app.Register(new PlayerInputSystem(input, commands));
             app.Register(new CommandSystem(State, commands));
-            app.Register(new PlayerSystem(State));
+            app.Register(new PlayerSystem(State, config));
             app.Register(new FootstepSystem(State, config));
             app.Register(new ViewmodelSystem(State, config)); // before GunSystem: provides the muzzle
             app.Register(new ViewmodelBobSystem(State, config)); // after ViewmodelSystem, before GunSystem: muzzle fires from bobbed pose

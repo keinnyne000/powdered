@@ -8,12 +8,14 @@ namespace Game.Core.Systems
     public class PlayerSystem : ISimulationSystem
     {
         readonly GameState _state;
+        readonly GameConfig _config;
         readonly PlayerActions _actions;
         private GameObject _player = new GameObject("player");
         private CharacterController characterController;
-        public PlayerSystem(GameState state)
+        public PlayerSystem(GameState state, GameConfig config)
         {
             _state = state;
+            _config = config;
             _state.playerTransform = _player.transform;
             _actions = new();
             _actions.Enable();
@@ -23,8 +25,6 @@ namespace Game.Core.Systems
             characterController.center = new Vector3(0,1,0);
 
             //Camera
-            _state.sensX = 50;
-            _state.sensY = -50;
             _state.xRotation = 0;
             _state.yRotation = 0;
             Cursor.lockState = CursorLockMode.Locked;
@@ -32,11 +32,6 @@ namespace Game.Core.Systems
 
             //Movement
             _state.playerSpeed = Vector2.zero;
-            _state.maxWalkSpeed = 5.5f;
-            _state.playerAcceleration = 0.02f;
-            _state.playerFriction = 0.02f;
-            _state.playerJumpForce = 8.0f;
-            _state.playerGravity = 20.0f;
             _state.moveDirection = Vector3.zero;
             _state.jumped = false;
             Vector3 strafeDirection = Vector3.zero;
@@ -49,8 +44,10 @@ namespace Game.Core.Systems
         public void Tick(float deltaTime)
         {
             //CAMERA
-            float mouseX = _actions.Default.Mouse.ReadValue<Vector2>().x * deltaTime * _state.sensX;
-            float mouseY = _actions.Default.Mouse.ReadValue<Vector2>().y * deltaTime * _state.sensY;
+            // Mouse delta is already per-frame pixels, so no deltaTime here
+            Vector2 mouseDelta = _actions.Default.Mouse.ReadValue<Vector2>();
+            float mouseX = mouseDelta.x * _config.MouseSensitivity;
+            float mouseY = -mouseDelta.y * _config.MouseSensitivity;
 
             _state.yRotation += mouseX;
             _state.xRotation += mouseY;
@@ -86,27 +83,14 @@ namespace Game.Core.Systems
             // float currentSpeed = new Vector2(_state.moveDirection.z,_state.moveDirection.x).magnitude;
             
             //walking
-            if (characterController.isGrounded){
-                _state.maxWalkSpeed = 5.5f;
-                _state.playerAcceleration = 0.02f;
-                _state.playerFriction = 0.02f;
+            walkingHelper(deltaTime);
 
-                walkingHelper();
-
+            if (characterController.isGrounded)
                 oldY = -0.1f;
-            }
-            else if (!characterController.isGrounded)
-            {
-                _state.maxWalkSpeed = 10f;
-                _state.playerAcceleration = 0.05f;
-                _state.playerFriction = 0.01f;
-
-                walkingHelper();
-            }
 
 
             if (_state.jumped && characterController.isGrounded)
-                new PlayerJumpAction(_state.playerJumpForce).Trigger(_state);
+                new PlayerJumpAction(_config.JumpForce).Trigger(_state);
             else
             {
                 _state.moveDirection.y = oldY;
@@ -114,7 +98,7 @@ namespace Game.Core.Systems
 
             if (!characterController.isGrounded)
             {
-                _state.moveDirection.y -= _state.playerGravity * deltaTime;
+                _state.moveDirection.y -= _config.Gravity * deltaTime;
             }
 
 
@@ -130,39 +114,44 @@ namespace Game.Core.Systems
             Camera.main.transform.position = _player.transform.position + new Vector3(0,1,0);
         }
 
-        private void walkingHelper()
+        /// <summary>
+        /// Velocity-based horizontal movement. Ground: move toward input * MaxWalkSpeed at a fixed rate.
+        /// Air: input adds speed up to AirMaxSpeed in its direction, faster momentum is never removed.
+        /// Leaves moveDirection.y for Tick to handle.
+        /// </summary>
+        private void walkingHelper(float deltaTime)
         {
-            Vector2 moveVector = _actions.Default.Move.ReadValue<Vector2>();
-            Vector3 forward = _player.transform.TransformDirection(Vector3.forward);
-            Vector3 right = _player.transform.TransformDirection(Vector3.right);
-            float currentSpeed = new Vector2(_state.moveDirection.z,_state.moveDirection.x).magnitude;
+            Vector2 moveVector = Vector2.ClampMagnitude(_actions.Default.Move.ReadValue<Vector2>(), 1f);
+            Vector3 wishDirection = _player.transform.forward * moveVector.y + _player.transform.right * moveVector.x;
+            Vector3 horizontal = new Vector3(_state.moveDirection.x, 0, _state.moveDirection.z);
+            float currentSpeed = horizontal.magnitude;
 
-            if (!moveVector.Equals(Vector2.zero))
+            if (characterController.isGrounded)
             {
-                Vector3 newMoveDirection = (forward * (moveVector / moveVector.magnitude).y) + (right * (moveVector / moveVector.magnitude).x);
-                if (currentSpeed > _state.maxWalkSpeed)
-                {
-                    _state.playerAcceleration = 0.04f;
-                    _state.playerFriction = 0.04f;
-                    if (Vector3.Angle(newMoveDirection, _state.moveDirection) < 90)
-                    {
-                        newMoveDirection = Vector3.Project(newMoveDirection, new Vector3(-_state.moveDirection.z, 0 , _state.moveDirection.x));
-                    }
-                }
-                _state.moveDirection += newMoveDirection / newMoveDirection.magnitude * _state.playerAcceleration;
-                
+                float rate;
+                if (currentSpeed > _config.MaxWalkSpeed)
+                    rate = _config.GroundOverspeedDeceleration;
+                else if (moveVector == Vector2.zero)
+                    rate = _config.GroundDeceleration;
+                else
+                    rate = _config.GroundAcceleration;
+
+                horizontal = Vector3.MoveTowards(horizontal, wishDirection * _config.MaxWalkSpeed, rate * deltaTime);
             }
-            
-            if (moveVector.Equals(Vector2.zero) || currentSpeed >= _state.maxWalkSpeed)
+            else if (moveVector != Vector2.zero)
             {
-                Vector3 frictionDirection = new Vector3(_state.moveDirection.x,0,_state.moveDirection.z);
-                _state.moveDirection -= frictionDirection / frictionDirection.magnitude * _state.playerFriction;
+                // Quake-style air control: only add speed in the wish direction up to AirMaxSpeed
+                float wishSpeed = _config.AirMaxSpeed * moveVector.magnitude;
+                Vector3 wishNormal = wishDirection.normalized;
+                float add = Mathf.Clamp(wishSpeed - Vector3.Dot(horizontal, wishNormal), 0f, _config.AirAcceleration * deltaTime);
+                horizontal += wishNormal * add;
+            }
 
-                if(currentSpeed <= 0.02)
-                {
-                    _state.moveDirection = Vector3.zero;
-                }
+            _state.moveDirection.x = horizontal.x;
+            _state.moveDirection.z = horizontal.z;
 
+            if (moveVector == Vector2.zero || currentSpeed >= _config.MaxWalkSpeed)
+            {
                 Vector3 playerPosition = characterController.transform.position;
                 Vector3 headPosition = new Vector3(playerPosition.x, playerPosition.y + characterController.height, playerPosition.z);
 

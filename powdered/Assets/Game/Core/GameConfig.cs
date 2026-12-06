@@ -42,6 +42,24 @@ namespace Game.Core
         [Tooltip("Health restored per second once regenerating")]
         [SerializeField, Min(0f)] private float healthRegenPerSecond = 25f;
 
+        [Header("Movement")]
+        [Tooltip("Ground speed reached when holding a direction (m/s)")]
+        [SerializeField, Min(0f)] private float maxWalkSpeed = 5.5f;
+        [Tooltip("How fast the player reaches walk speed on the ground (m/s²)")]
+        [SerializeField, Min(0f)] private float groundAcceleration = 70f;
+        [Tooltip("How fast the player stops on the ground with no input (m/s²)")]
+        [SerializeField, Min(0f)] private float groundDeceleration = 60f;
+        [Tooltip("How fast speed above walk speed (knockback, dash) bleeds off on the ground (m/s²)")]
+        [SerializeField, Min(0f)] private float groundOverspeedDeceleration = 20f;
+        [Tooltip("How fast input adds speed while airborne (m/s²)")]
+        [SerializeField, Min(0f)] private float airAcceleration = 40f;
+        [Tooltip("Input can't push airborne speed past this in the held direction. Faster momentum is kept (m/s)")]
+        [SerializeField, Min(0f)] private float airMaxSpeed = 5.5f;
+        [SerializeField, Min(0f)] private float jumpForce = 8f;
+        [SerializeField, Min(0f)] private float gravity = 20f;
+        [Tooltip("Degrees turned per pixel of mouse movement")]
+        [SerializeField, Min(0f)] private float mouseSensitivity = 0.15f;
+
         [Header("Viewmodel")]
         [Tooltip("Field of view of the overlay camera that draws the first-person gun")]
         [SerializeField, Range(30f, 110f)] private float viewmodelFov = 60f;
@@ -61,6 +79,15 @@ namespace Game.Core
         public LevelData LevelData => levelData;
         public float HealthRegenDelay => healthRegenDelay;
         public float HealthRegenPerSecond => healthRegenPerSecond;
+        public float MaxWalkSpeed => maxWalkSpeed;
+        public float GroundAcceleration => groundAcceleration;
+        public float GroundDeceleration => groundDeceleration;
+        public float GroundOverspeedDeceleration => groundOverspeedDeceleration;
+        public float AirAcceleration => airAcceleration;
+        public float AirMaxSpeed => airMaxSpeed;
+        public float JumpForce => jumpForce;
+        public float Gravity => gravity;
+        public float MouseSensitivity => mouseSensitivity;
         public float ViewmodelFov => viewmodelFov;
         public Vector2 BobAmplitude => bobAmplitude;
         public float BobCyclesPerMeter => bobCyclesPerMeter;
