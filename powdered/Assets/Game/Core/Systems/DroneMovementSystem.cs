@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Game.Core.Enemies;
+using Game.Core.Vfx;
 using UnityEngine;
 
 namespace Game.Core.Systems
@@ -70,6 +71,10 @@ namespace Game.Core.Systems
         public float projectileLifetime = 6f;
         [Tooltip("What projectiles hit: tick Default (the player) and Level")]
         public LayerMask projectileHitMask = ~0;
+        [Tooltip("Optional. Follows the projectile prefab until it is removed")]
+        public VfxDefinition projectileTrailVfx;
+        [Tooltip("Optional. Played where the projectile hits anything (level or player)")]
+        public VfxDefinition projectileImpactVfx;
 
         [Header("Contact")]
         public float contactDistance = 2f;

@@ -73,7 +73,11 @@ namespace Game.Core.Systems
             Vector3 direction = (target - from).normalized;
 
             var shot = new EnemyShootAction(drone, from, direction, _cfg.projectilePrefab,
-                _cfg.projectileDamage, _cfg.projectileSpeed, _cfg.projectileRadius, _cfg.projectileLifetime, _cfg.projectileHitMask);
+                _cfg.projectileDamage, _cfg.projectileSpeed, _cfg.projectileRadius, _cfg.projectileLifetime, _cfg.projectileHitMask)
+            {
+                TrailVfx = _cfg.projectileTrailVfx,
+                ImpactVfx = _cfg.projectileImpactVfx,
+            };
             shot.Trigger(_state);
             return shot;
         }

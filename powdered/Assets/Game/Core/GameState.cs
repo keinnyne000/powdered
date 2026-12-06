@@ -204,6 +204,11 @@ namespace Game.Core
         /// </summary>
         public Dictionary<EnemyType, GameObject> EnemyPrefabLookup;
 
+        /// <summary>
+        /// Effects attached to each enemy type's visuals. Initialized by EnemyVisualsSystem's constructor
+        /// </summary>
+        public Dictionary<EnemyType, VfxDefinition[]> EnemyVfxLookup;
+
         public readonly Dictionary<EnemyObject, GameObject> EnemyVisuals = new();
 
         /// <summary>

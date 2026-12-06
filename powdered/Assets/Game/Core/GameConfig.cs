@@ -4,6 +4,7 @@ using Game.Core.Audio;
 using Game.Core.Enemies;
 using Game.Core.Guns;
 using Game.Core.Systems;
+using Game.Core.Vfx;
 using UnityEngine;
 using UnityEngine.Serialization;
 
@@ -175,5 +176,7 @@ namespace Game.Core
     {
         public EnemyType type;
         public GameObject prefab;
+        [Tooltip("Continuous effects that follow the spawned visual until it is destroyed")]
+        public VfxDefinition[] attachedVfx;
     }
 }

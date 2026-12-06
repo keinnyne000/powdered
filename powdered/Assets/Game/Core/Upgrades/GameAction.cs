@@ -98,6 +98,10 @@ namespace Game.Core.Guns
         public float Lifetime;
         public LayerMask HitMask;
         public GameObject ProjectilePrefab;
+        // Optional. Follows the projectile's visual (needs ProjectilePrefab)
+        public VfxDefinition TrailVfx;
+        // Optional. Played on hit
+        public VfxDefinition ImpactVfx;
         // 1 = normal fire rate. 1.25 = 25% faster. Applied to the shooter's cooldown after the shot
         public float FireRateMultiplier = 1f;
 
@@ -131,7 +135,8 @@ namespace Game.Core.Guns
                 HitForce = 0f,
                 Lifetime = Lifetime,
                 HitMask = HitMask,
-                ImpactVfx = null,
+                ImpactVfx = ImpactVfx,
+                TrailVfx = TrailVfx,
             }).Trigger(state);
         }
     }

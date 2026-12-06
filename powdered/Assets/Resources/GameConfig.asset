@@ -48,7 +48,9 @@ MonoBehaviour:
     projectileLifetime: 6
     projectileHitMask:
       serializedVersion: 2
-      m_Bits: 4294967295
+      m_Bits: 513
+    projectileTrailVfx: {fileID: 11400000, guid: 366c8208dc963cb4ba160fdfb6bf538a, type: 2}
+    projectileImpactVfx: {fileID: 11400000, guid: bb58b8a5c05e7664bb61db1cd17a2810, type: 2}
     contactDistance: 1.5
   enemySpawnSystemConfig:
     timeBetweenWaves: 5
@@ -62,6 +64,8 @@ MonoBehaviour:
   enemyVisualLookups:
   - type: 0
     prefab: {fileID: 8058631588466238452, guid: d0248c670c2512b4e88e933a8ebdb34f, type: 3}
+    attachedVfx:
+    - {fileID: 11400000, guid: 9cb4ff86b32e2b84dbcf4941da4b07a2, type: 2}
   enemyHealthBarMaxDistance: 80
   enemyHealthBarHeightOffset: 1.5
   upgradeConfig:

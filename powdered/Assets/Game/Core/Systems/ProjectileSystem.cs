@@ -1,5 +1,6 @@
 using Game.Core.Guns;
 using Game.Core.Projectiles;
+using Game.Core.Vfx;
 using UnityEngine;
 
 namespace Game.Core.Systems
@@ -63,6 +64,10 @@ namespace Game.Core.Systems
                     ? Object.Instantiate(request.Prefab, request.Origin, Quaternion.LookRotation(request.Direction))
                     : null;
                 _state.Projectiles.Add(new Projectile(visual, request));
+
+                // Stops by itself when Remove destroys the visual
+                if (visual != null && request.TrailVfx != null)
+                    _state.VfxRequests.Add(new VfxRequest(request.TrailVfx, visual.transform, visual.transform.rotation));
             }
             _state.ProjectileSpawnRequests.Clear();
         }

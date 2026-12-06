@@ -53,6 +53,10 @@ namespace Game.Core.Vfx
         public Vector2 speed = new(2f, 5f);
         [Tooltip("Half-angle in degrees around the request's forward. 180 = full sphere")]
         [Range(0f, 180f)] public float coneAngle = 30f;
+        [Tooltip("Spawn on a ring of this radius, perpendicular to the request's forward. 0 = single point")]
+        public float spawnRadius;
+        [Tooltip("Velocity toward the ring's centre, added at spawn. Negative pushes outward. Needs Spawn Radius > 0")]
+        public float inwardSpeed;
         public Vector3 gravity = new(0f, -9.81f, 0f);
         [Tooltip("Fraction of velocity lost per second")]
         public float drag;

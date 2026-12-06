@@ -65,5 +65,7 @@ namespace Game.Core.Projectiles
         public float Lifetime;
         public LayerMask HitMask;
         public VfxDefinition ImpactVfx;
+        // Optional. Follows the visual, so it needs a Prefab
+        public VfxDefinition TrailVfx;
     }
 }

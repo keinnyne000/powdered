@@ -10,23 +10,25 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9388f187a4df3e747ab9d9c1d0fd26b5, type: 3}
-  m_Name: vfxtest
+  m_Name: Vfx_ProjectileTrail
   m_EditorClassIdentifier: Game.Core::Game.Core.Vfx.VfxDefinition
   mesh: {fileID: 0}
-  material: {fileID: 2100000, guid: cb8bdaf363f2f144e8485a413eb4780e, type: 2}
+  material: {fileID: 2100000, guid: c4655a53a22f3c544bbc520310fa69f5, type: 2}
   facing: 0
   flipbookGrid: {x: 1, y: 1}
   flipbookMode: 0
   flipbookFps: 12
-  burstCount: 10
-  rate: 0
+  burstCount: 0
+  rate: 80
   duration: 0
-  maxParticles: 256
-  lifetime: {x: 0.4, y: 0.8}
+  maxParticles: 512
+  lifetime: {x: 0.25, y: 0.4}
   speed: {x: 2, y: 5}
-  coneAngle: 30
-  gravity: {x: 0, y: -9.81, z: 0}
-  drag: 0
+  coneAngle: 180
+  spawnRadius: 0
+  inwardSpeed: 1
+  gravity: {x: 0, y: 0.5, z: 0}
+  drag: 2
   startSize: {x: 0.1, y: 0.2}
   sizeOverLife:
     serializedVersion: 2
@@ -41,8 +43,8 @@ MonoBehaviour:
       inWeight: 0
       outWeight: 0
     - serializedVersion: 3
-      time: 1
-      value: 1
+      time: 0.9779663
+      value: 0.95951843
       inSlope: 0
       outSlope: 0
       tangentMode: 0
@@ -81,8 +83,8 @@ MonoBehaviour:
   emissionIntensity: 3
   tintOverLife:
     serializedVersion: 2
-    key0: {r: 1, g: 1, b: 1, a: 1}
-    key1: {r: 1, g: 1, b: 1, a: 1}
+    key0: {r: 0.85882354, g: 0.72938716, b: 0.07843138, a: 1}
+    key1: {r: 0.8396226, g: 0.19548029, b: 0, a: 0.6392157}
     key2: {r: 0, g: 0, b: 0, a: 0}
     key3: {r: 0, g: 0, b: 0, a: 0}
     key4: {r: 0, g: 0, b: 0, a: 0}

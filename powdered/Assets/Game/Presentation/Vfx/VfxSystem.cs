@@ -64,7 +64,8 @@ namespace Game.Presentation.Vfx
             for (int i = 0; i < def.burstCount; i++)
                 Spawn(pool, request.Position, request.Rotation);
 
-            if (def.duration > 0f && def.rate > 0f)
+            bool following = request.Follow != null;
+            if (def.rate > 0f && (def.duration > 0f || following))
             {
                 _vfx.Emitters.Add(new VfxEmitter
                 {
@@ -72,6 +73,9 @@ namespace Game.Presentation.Vfx
                     Position = request.Position,
                     Rotation = request.Rotation,
                     TimeLeft = def.duration,
+                    Following = following,
+                    Follow = request.Follow,
+                    PrevPosition = request.Position,
                 });
             }
         }
@@ -81,18 +85,37 @@ namespace Game.Presentation.Vfx
             for (int i = _vfx.Emitters.Count - 1; i >= 0; i--)
             {
                 var e = _vfx.Emitters[i];
-                float step = Mathf.Min(dt, e.TimeLeft);
-                e.TimeLeft -= dt;
-                e.Accumulator += e.Definition.rate * step;
 
-                var pool = GetPool(e.Definition);
-                while (e.Accumulator >= 1f)
+                if (e.Following)
                 {
-                    e.Accumulator -= 1f;
-                    Spawn(pool, e.Position, e.Rotation);
+                    // Followed object destroyed: stop emitting, live particles play out
+                    if (e.Follow == null)
+                    {
+                        _vfx.Emitters.RemoveAt(i);
+                        continue;
+                    }
+                    e.PrevPosition = e.Position;
+                    e.Position = e.Follow.position;
+                    e.Accumulator += e.Definition.rate * dt;
+                }
+                else
+                {
+                    float step = Mathf.Min(dt, e.TimeLeft);
+                    e.TimeLeft -= dt;
+                    e.Accumulator += e.Definition.rate * step;
                 }
 
-                if (e.TimeLeft <= 0f)
+                var pool = GetPool(e.Definition);
+                int count = (int)e.Accumulator;
+                e.Accumulator -= count;
+                for (int n = 0; n < count; n++)
+                {
+                    // Spread along this frame's movement so fast emitters leave no gaps (no-op when static)
+                    Vector3 pos = Vector3.Lerp(e.PrevPosition, e.Position, (n + 1f) / count);
+                    Spawn(pool, pos, e.Rotation);
+                }
+
+                if (!e.Following && e.TimeLeft <= 0f)
                     _vfx.Emitters.RemoveAt(i);
                 else
                     _vfx.Emitters[i] = e;
@@ -122,6 +145,14 @@ namespace Game.Presentation.Vfx
             int i = pool.Count++;
             pool.Position[i] = position;
             pool.Velocity[i] = ConeDirection(rotation, def.coneAngle) * Random.Range(def.speed.x, def.speed.y);
+            if (def.spawnRadius > 0f)
+            {
+                // Ring perpendicular to rotation's forward; inwardSpeed pulls toward its centre
+                float phi = Random.value * 2f * Mathf.PI;
+                Vector3 radial = rotation * new Vector3(Mathf.Cos(phi), Mathf.Sin(phi), 0f);
+                pool.Position[i] += radial * def.spawnRadius;
+                pool.Velocity[i] -= radial * def.inwardSpeed;
+            }
             pool.Axis[i] = Random.onUnitSphere;
             pool.Rotation[i] = Random.Range(def.startRotation.x, def.startRotation.y);
             pool.AngularSpeed[i] = Random.Range(def.angularSpeed.x, def.angularSpeed.y);

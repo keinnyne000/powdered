@@ -61,5 +61,11 @@ namespace Game.Core.Vfx
         public float TimeLeft;
         /// <summary>Fractional particles carried over between frames</summary>
         public float Accumulator;
+
+        /// <summary>Set when created with a Follow transform. Separate from Follow because a destroyed transform also reads as null</summary>
+        public bool Following;
+        public Transform Follow;
+        /// <summary>Follow's position last frame; particles are spread from here to the current position</summary>
+        public Vector3 PrevPosition;
     }
 }
