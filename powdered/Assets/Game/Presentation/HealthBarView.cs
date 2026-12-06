@@ -18,21 +18,25 @@ namespace Game.Presentation
         {
             _ctx = viewContext;
             _ctx.GameState.PlayerHealth.Subscribe(Refresh);
+            _ctx.GameState.Stats.MaxHealth.Subscribe(RefreshMax);
             Refresh(_ctx.GameState.PlayerHealth.Value);
         }
 
         public void Unbind()
         {
-            if (_ctx != null)
-                _ctx.GameState.PlayerHealth.Unsubscribe(Refresh);
+            if (_ctx == null) return;
+            _ctx.GameState.PlayerHealth.Unsubscribe(Refresh);
+            _ctx.GameState.Stats.MaxHealth.Unsubscribe(RefreshMax);
         }
 
         void OnDestroy() => Unbind();
 
         void Refresh(float health)
         {
-            float fraction = Mathf.Clamp01(health / GameState.PlayerMaxHealth);
+            float fraction = Mathf.Clamp01(health / _ctx.GameState.Stats.MaxHealth.Value);
             fill.anchorMax = new Vector2(fraction, fill.anchorMax.y);
         }
+
+        void RefreshMax(float _) => Refresh(_ctx.GameState.PlayerHealth.Value);
     }
 }

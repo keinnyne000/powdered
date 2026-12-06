@@ -34,6 +34,8 @@ namespace Game.Presentation
             _state.UpgradeShopOpen.Subscribe(OnShopOpenChanged);
             _state.EnemyUpgradeStepCount.Subscribe(OnStepCountChanged);
             _state.EnemyTokens.Subscribe(OnTokensChanged);
+            // A purchase can change costs (Stats.EnemyCostSurcharge), which are baked into the card labels
+            _state.OwnedUpgradeCount.Subscribe(OnStepCountChanged);
         }
 
         public void Present(float deltaTime) { }
@@ -44,6 +46,7 @@ namespace Game.Presentation
             _state.UpgradeShopOpen.Unsubscribe(OnShopOpenChanged);
             _state.EnemyUpgradeStepCount.Unsubscribe(OnStepCountChanged);
             _state.EnemyTokens.Unsubscribe(OnTokensChanged);
+            _state.OwnedUpgradeCount.Unsubscribe(OnStepCountChanged);
         }
 
         void OnShopOpenChanged(bool open)
@@ -105,7 +108,7 @@ namespace Game.Presentation
 
             card.Add(MakeLabel(upgrade.Name, "enemy-card__name"));
             card.Add(MakeLabel(upgrade.Description, "enemy-card__description"));
-            card.Add(MakeLabel($"Cost {upgrade.Cost}", "enemy-card__cost"));
+            card.Add(MakeLabel($"Cost {EnemyUpgradeSystem.EffectiveCost(upgrade, _state)}", "enemy-card__cost"));
             return card;
         }
 

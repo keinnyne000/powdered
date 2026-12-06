@@ -23,11 +23,12 @@ namespace Game.Core.Systems
             float health = _state.PlayerHealth.Value;
 
             
-            if (health >= GameState.PlayerMaxHealth) return;
+            float maxHealth = _state.Stats.MaxHealth.Value;
+            if (health >= maxHealth) return;
             if (_state.TimeSinceLastHit < _config.HealthRegenDelay) return;
 
             _state.PlayerHealth.Value = Mathf.Min(
-                GameState.PlayerMaxHealth, health + _config.HealthRegenPerSecond * dt);
+                maxHealth, health + _config.HealthRegenPerSecond * dt);
         }
     }
 }

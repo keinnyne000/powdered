@@ -27,6 +27,7 @@ namespace Game.Presentation
             _soulCount = root.Q<Label>("soul-count");
 
             _state.PlayerHealth.Subscribe(RefreshHealth);
+            _state.Stats.MaxHealth.Subscribe(RefreshMaxHealth);
             _state.KillCount.Subscribe(RefreshKills);
             _state.Souls.Subscribe(RefreshSouls);
 
@@ -41,16 +42,19 @@ namespace Game.Presentation
         public void Dispose()
         {
             _state.PlayerHealth.Unsubscribe(RefreshHealth);
+            _state.Stats.MaxHealth.Unsubscribe(RefreshMaxHealth);
             _state.KillCount.Unsubscribe(RefreshKills);
             _state.Souls.Unsubscribe(RefreshSouls);
         }
 
         void RefreshHealth(float health)
         {
-            float fraction = Mathf.Clamp01(health / GameState.PlayerMaxHealth);
+            float fraction = Mathf.Clamp01(health / _state.Stats.MaxHealth.Value);
             _healthFill.style.width = Length.Percent(fraction * 100f);
             _healthLabel.text = Mathf.CeilToInt(health).ToString();
         }
+
+        void RefreshMaxHealth(float _) => RefreshHealth(_state.PlayerHealth.Value);
 
         void RefreshKills(int kills) => _killCount.text = kills.ToString();
 

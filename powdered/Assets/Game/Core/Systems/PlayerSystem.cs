@@ -143,7 +143,7 @@ namespace Game.Core.Systems
                 // Quake-style air control: only add speed in the wish direction up to AirMaxSpeed
                 float wishSpeed = _config.AirMaxSpeed * moveVector.magnitude;
                 Vector3 wishNormal = wishDirection.normalized;
-                float add = Mathf.Clamp(wishSpeed - Vector3.Dot(horizontal, wishNormal), 0f, _config.AirAcceleration * deltaTime);
+                float add = Mathf.Clamp(wishSpeed - Vector3.Dot(horizontal, wishNormal), 0f, _config.AirAcceleration * _state.Stats.AirAccelerationMultiplier * deltaTime);
                 horizontal += wishNormal * add;
             }
 

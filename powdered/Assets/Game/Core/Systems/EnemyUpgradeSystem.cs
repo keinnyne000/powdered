@@ -75,7 +75,7 @@ namespace Game.Core.Systems
                 var step = steps[i];
                 if (step.Acquired) continue;
 
-                var cost = step.Upgrade.Cost;
+                var cost = EffectiveCost(step.Upgrade, state);
                 bool blocked = (cost.Red > 0 && blockedRed) || (cost.Green > 0 && blockedGreen) ||
                                (cost.Blue > 0 && blockedBlue);
                 // Tokens only go down, so a step that can't be afforded now can't be afforded later in the pass
@@ -92,6 +92,20 @@ namespace Game.Core.Systems
             }
         }
 
+        /// <summary>
+        /// What an enemy upgrade costs right now: its Cost plus Stats.EnemyCostSurcharge on every color it already costs.
+        /// Read-only; safe for the UI to call.
+        /// </summary>
+        public static TokenCounts EffectiveCost(EnemyUpgradeDefinition upgrade, GameState state)
+        {
+            var cost = upgrade.Cost;
+            int extra = state.Stats.EnemyCostSurcharge;
+            return new TokenCounts(
+                cost.Red > 0 ? cost.Red + extra : 0,
+                cost.Green > 0 ? cost.Green + extra : 0,
+                cost.Blue > 0 ? cost.Blue + extra : 0);
+        }
+
         void AcquireAffordable()
         {
             Project(_state, _projected);
@@ -104,7 +118,7 @@ namespace Game.Core.Systems
         }
 
         /// <summary>
-        /// Appends steps until every path has cfg.lookahead steps that are neither acquired nor about to be.
+        /// Appends steps until every path has cfg.lookahead (+ Stats.EnemyLookaheadBonus) steps that are neither acquired nor about to be.
         /// Steps are only ever appended, so two doubles can never block each other.
         /// </summary>
         void EnsureLookahead()
@@ -126,7 +140,7 @@ namespace Game.Core.Systems
         UpgradeColor? ShortestPathBelowLookahead()
         {
             UpgradeColor? shortest = null;
-            int shortestCount = _cfg.lookahead;
+            int shortestCount = _cfg.lookahead + _state.Stats.EnemyLookaheadBonus;
             foreach (var color in Colors)
             {
                 int upcoming = 0;

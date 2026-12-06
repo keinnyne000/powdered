@@ -110,7 +110,7 @@ namespace Game.Core.Guns
             "Heal to full when a wave starts",
             UpgradeColor.Blue, 4, new TokenCounts(0, 1, 1),
             () => new Modifier("Upgrade-SecondWind")
-                .Register<WaveStartedAction>((wave, state) => state.PlayerHealth.Value = GameState.PlayerMaxHealth));
+                .Register<WaveStartedAction>((wave, state) => state.PlayerHealth.Value = state.Stats.MaxHealth.Value));
 
         // GREEN
         public const float SpringLegsMultiplier = 1.25f;

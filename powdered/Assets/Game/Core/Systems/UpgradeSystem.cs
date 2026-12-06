@@ -92,8 +92,10 @@ namespace Game.Core.Systems
             var node = _state.UpgradeTree[nodeIndex];
             _state.Souls.Value -= node.Upgrade.Cost;
             node.Owned = true;
-            _state.OwnedUpgradeCount.Value++;
             new UpgradePurchasedAction(node.Upgrade).Trigger(_state);
+            new PlayerStatsAction(_state).Trigger(_state);
+            // Last: the UI refreshes on this, and costs/lookahead depend on the stats above
+            _state.OwnedUpgradeCount.Value++;
             Debug.Log($"Bought {node.Upgrade.Name} (node {nodeIndex}). Souls left: {_state.Souls.Value}, " +
                       $"enemy tokens: {_state.EnemyTokens.Value}");
         }

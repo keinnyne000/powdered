@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using Game.Core.Enemies;
 using Game.Core.Projectiles;
+using Game.Core.Systems;
 using Game.Core.Vfx;
 using UnityEngine;
 
@@ -358,7 +359,42 @@ namespace Game.Core.Guns
         protected override List<Modifier> GetModifiers(GameState state) => state.PlayerModifiers;
 
         protected override void Apply(GameState state) =>
-            state.PlayerHealth.Value = Mathf.Min(GameState.PlayerMaxHealth, state.PlayerHealth.Value + Mathf.Max(0f, Amount));
+            state.PlayerHealth.Value = Mathf.Min(state.Stats.MaxHealth.Value, state.PlayerHealth.Value + Mathf.Max(0f, Amount));
+    }
+
+    /// <summary>
+    /// Recomputes GameState.Stats from base values. Upgrades add to the fields (usually scaled by stacks).
+    /// Triggered by UpgradeSystem after a purchase, by PlayerResetSystem on run reset, and by anything that
+    /// changes a base value (e.g. GameState.PermanentMaxHealthBonus).
+    /// Raising max health heals by the same amount; lowering it clamps health.
+    /// </summary>
+    public class PlayerStatsAction : GameAction
+    {
+        public float MaxHealth;
+        public int AirJumps;
+        public float AirAccelerationMultiplier = 1f;
+        public int EnemyLookaheadBonus;
+        public int EnemyCostSurcharge;
+
+        public PlayerStatsAction(GameState state) =>
+            MaxHealth = GameState.BasePlayerMaxHealth + state.PermanentMaxHealthBonus;
+
+        protected override List<Modifier> GetModifiers(GameState state) => state.PlayerModifiers;
+
+        protected override void Apply(GameState state)
+        {
+            var stats = state.Stats;
+            float maxBefore = stats.MaxHealth.Value;
+            float maxAfter = Mathf.Max(1f, MaxHealth);
+            stats.AirJumps = Mathf.Max(0, AirJumps);
+            stats.AirAccelerationMultiplier = Mathf.Max(0f, AirAccelerationMultiplier);
+            stats.EnemyLookaheadBonus = Mathf.Max(0, EnemyLookaheadBonus);
+            stats.EnemyCostSurcharge = Mathf.Max(0, EnemyCostSurcharge);
+            stats.MaxHealth.Value = maxAfter;
+
+            float health = state.PlayerHealth.Value + Mathf.Max(0f, maxAfter - maxBefore);
+            state.PlayerHealth.Value = Mathf.Min(health, maxAfter);
+        }
     }
 
     /// <summary>
@@ -410,7 +446,7 @@ namespace Game.Core.Guns
 
         protected override void Apply(GameState state)
         {
-            state.EnemyTokens.Value -= Upgrade.Cost;
+            state.EnemyTokens.Value -= EnemyUpgradeSystem.EffectiveCost(Upgrade, state);
             state.EnemyUpgradeSteps[StepIndex].Acquired = true;
             state.EnemyModifiers.Add(Upgrade.CreateModifier());
         }

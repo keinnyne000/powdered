@@ -49,7 +49,7 @@ namespace Game.Core.Systems
 
         void ResetPlayer()
         {
-            _state.PlayerHealth.Value = GameState.PlayerMaxHealth;
+            // Health is refilled in ResetRun, once max health has been recomputed without upgrades
             _state.TimeSinceLastHit = 0f;
 
             // CharacterController overwrites transform.position unless it's disabled while we move it
@@ -121,6 +121,10 @@ namespace Game.Core.Systems
             _state.GunCooldown = 0f;
 
             _state.EnemyModifiers.Clear();
+
+            _state.PermanentMaxHealthBonus = 0f;
+            new PlayerStatsAction(_state).Trigger(_state);
+            _state.PlayerHealth.Value = _state.Stats.MaxHealth.Value;
         }
     }
 }

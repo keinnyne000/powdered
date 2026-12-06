@@ -15,8 +15,17 @@ namespace Game.Core
 
         // PLAYER VARIABLES
         public Transform playerTransform;
-        public const float PlayerMaxHealth = 100f;
-        public readonly Observable<float> PlayerHealth = new(PlayerMaxHealth);
+        public const float BasePlayerMaxHealth = 100f;
+        public readonly Observable<float> PlayerHealth = new(BasePlayerMaxHealth);
+        /// <summary>
+        /// Values upgrades can change. Recomputed by PlayerStatsAction on purchase and on run reset
+        /// </summary>
+        public readonly PlayerStats Stats = new();
+        /// <summary>
+        /// Max health gained during the run outside of PlayerStatsAction (e.g. per kill). Added in by PlayerStatsAction.
+        /// Cleared by PlayerResetSystem
+        /// </summary>
+        public float PermanentMaxHealthBonus;
         public readonly Observable<int> KillCount = new(0);
         
         /// <summary>
@@ -240,6 +249,22 @@ namespace Game.Core
         /// Sounds requested THIS TICK by any system. Drained and cleared by AudioSystem
         /// </summary>
         public readonly List<AudioRequest> AudioRequests = new();
+    }
+
+    /// <summary>
+    /// Player values upgrades can change. Written only by PlayerStatsAction.Apply
+    /// </summary>
+    public class PlayerStats
+    {
+        public readonly Observable<float> MaxHealth = new(GameState.BasePlayerMaxHealth);
+        // Extra jumps allowed while airborne
+        public int AirJumps;
+        // Scales GameConfig.AirAcceleration. 1 = normal
+        public float AirAccelerationMultiplier = 1f;
+        // Extra steps each enemy upgrade path shows ahead (added to EnemyUpgradeConfig.lookahead)
+        public int EnemyLookaheadBonus;
+        // Added to every color an enemy upgrade already costs
+        public int EnemyCostSurcharge;
     }
 }
 
