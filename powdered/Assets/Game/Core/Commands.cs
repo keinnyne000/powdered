@@ -39,6 +39,11 @@ namespace Game.Core
         public readonly float Value;
         public SetMasterVolumeCommand(float value) => Value = value;
     }
+    public sealed class SetMusicVolumeCommand : ICommand
+    {
+        public readonly float Value;
+        public SetMusicVolumeCommand(float value) => Value = value;
+    }
     /// <summary>
     /// Quits the game (stops play mode in the editor)
     /// </summary>

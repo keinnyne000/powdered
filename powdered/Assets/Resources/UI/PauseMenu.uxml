@@ -23,6 +23,13 @@
                     <ui:Label name="pause-volume-value" text="100%" class="pause-setting__value" />
                 </ui:VisualElement>
             </ui:VisualElement>
+            <ui:VisualElement class="pause-setting">
+                <ui:Label text="MUSIC VOLUME" class="pause-setting__caption" />
+                <ui:VisualElement class="pause-setting__row">
+                    <ui:Slider name="pause-music-volume" low-value="0" high-value="1" value="1" class="pause-setting__slider" />
+                    <ui:Label name="pause-music-volume-value" text="100%" class="pause-setting__value" />
+                </ui:VisualElement>
+            </ui:VisualElement>
             <ui:Button name="pause-back" text="BACK" class="pause-button" />
         </ui:VisualElement>
     </ui:VisualElement>

@@ -125,6 +125,10 @@ namespace Game.Core
         /// 0..1 global volume. Loaded/saved by SettingsSystem, set by CommandSystem, applied by AudioSystem
         /// </summary>
         public readonly Observable<float> MasterVolume = new(1f);
+        /// <summary>
+        /// 0..1 music volume. Loaded/saved by SettingsSystem, set by CommandSystem, applied by MusicSystem
+        /// </summary>
+        public readonly Observable<float> MusicVolume = new(1f);
 
         //VIEWMODEL
         /// <summary>

@@ -71,6 +71,7 @@ namespace Game.Platform
             app.Register(new PauseMenuPresentationSystem(State, commands, pauseRoot));
             app.Register(new VfxSystem(State, new VfxState()));
             app.Register(new AudioSystem(State, new AudioState()));
+            app.Register(new MusicSystem(State, config, new MusicState()));
             app.Register(new SkySystem(config, new SkyState()));
         }
 

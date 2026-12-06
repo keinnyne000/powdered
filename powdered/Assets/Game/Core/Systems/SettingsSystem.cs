@@ -14,6 +14,7 @@ namespace Game.Core.Systems
 
         const string SensitivityKey = "settings.mouseSensitivity";
         const string VolumeKey = "settings.masterVolume";
+        const string MusicVolumeKey = "settings.musicVolume";
 
         readonly GameState _state;
 
@@ -24,14 +25,17 @@ namespace Game.Core.Systems
             _state.MouseSensitivity.Value = Mathf.Clamp(
                 PlayerPrefs.GetFloat(SensitivityKey, config.MouseSensitivity), MinSensitivity, MaxSensitivity);
             _state.MasterVolume.Value = Mathf.Clamp01(PlayerPrefs.GetFloat(VolumeKey, 1f));
+            _state.MusicVolume.Value = Mathf.Clamp01(PlayerPrefs.GetFloat(MusicVolumeKey, 1f));
 
             _state.MouseSensitivity.Subscribe(SaveSensitivity);
             _state.MasterVolume.Subscribe(SaveVolume);
+            _state.MusicVolume.Subscribe(SaveMusicVolume);
         }
 
         public void Tick(float dt) { }
 
         static void SaveSensitivity(float value) => PlayerPrefs.SetFloat(SensitivityKey, value);
         static void SaveVolume(float value) => PlayerPrefs.SetFloat(VolumeKey, value);
+        static void SaveMusicVolume(float value) => PlayerPrefs.SetFloat(MusicVolumeKey, value);
     }
 }

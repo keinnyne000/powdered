@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using Game.Core.Audio;
 using Game.Core.Enemies;
 using Game.Core.Guns;
 using Game.Core.Systems;
@@ -42,6 +43,18 @@ namespace Game.Core
         [SerializeField, Range(0f, 1f)] private float footstepVolume = 0.6f;
         [Tooltip("Distance walked between steps")]
         [SerializeField, Min(0.1f)] private float footstepDistance = 2f;
+
+        [Header("Music")]
+        [Tooltip("Looped for the whole session. Loops the entire clip: start/end offsets are ignored")]
+        [SerializeField] private AudioDefinition musicTrack;
+        [Tooltip("Low-pass cutoff while paused/in a menu (Hz)")]
+        [SerializeField, Range(10f, 22000f)] private float muffledCutoff = 800f;
+        [Tooltip("Volume multiplier while paused/in a menu")]
+        [SerializeField, Range(0f, 1f)] private float muffledVolume = 0.5f;
+        [Tooltip("Distortion level while paused/in a menu")]
+        [SerializeField, Range(0f, 1f)] private float muffledDistortion = 0.15f;
+        [Tooltip("How fast the music blends between clear and muffled (blend per second; 4 = 0.25s)")]
+        [SerializeField, Min(0.01f)] private float muffleBlendSpeed = 4f;
 
         [Header("Player Health")]
         [Tooltip("Seconds without being hit before health starts regenerating")]
@@ -141,6 +154,13 @@ namespace Game.Core
         public AudioClip[] FootstepClips => footstepClips;
         public float FootstepVolume => footstepVolume;
         public float StepDistance => footstepDistance;
+
+        // Music
+        public AudioDefinition MusicTrack => musicTrack;
+        public float MuffledCutoff => muffledCutoff;
+        public float MuffledVolume => muffledVolume;
+        public float MuffledDistortion => muffledDistortion;
+        public float MuffleBlendSpeed => muffleBlendSpeed;
 
     }
 

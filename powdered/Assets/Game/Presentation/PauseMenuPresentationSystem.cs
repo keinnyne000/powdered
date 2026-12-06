@@ -7,7 +7,7 @@ namespace Game.Presentation
 {
     /// <summary>
     /// Pause menu overlay. Shown while GameState.PauseMenuOpen is true. ESC toggles it (not while the upgrade
-    /// shop is open). Main panel: Resume / Settings / Quit. Settings panel: mouse sensitivity and master volume.
+    /// shop is open). Main panel: Resume / Settings / Quit. Settings panel: mouse sensitivity, master volume and music volume.
     /// Sends commands only; never mutates GameState. All visual styling lives in PauseMenu.uss.
     /// </summary>
     public sealed class PauseMenuPresentationSystem : IPresentationSystem
@@ -20,8 +20,10 @@ namespace Game.Presentation
         readonly VisualElement _settingsPanel;
         readonly Slider _sensitivity;
         readonly Slider _volume;
+        readonly Slider _musicVolume;
         readonly Label _sensitivityValue;
         readonly Label _volumeValue;
+        readonly Label _musicVolumeValue;
 
         public PauseMenuPresentationSystem(GameState state, ICommandSink commands, VisualElement root)
         {
@@ -35,6 +37,8 @@ namespace Game.Presentation
             _volume = root.Q<Slider>("pause-volume");
             _sensitivityValue = root.Q<Label>("pause-sensitivity-value");
             _volumeValue = root.Q<Label>("pause-volume-value");
+            _musicVolume = root.Q<Slider>("pause-music-volume");
+            _musicVolumeValue = root.Q<Label>("pause-music-volume-value");
 
             root.Q<Button>("pause-resume").clicked += Close;
             root.Q<Button>("pause-settings").clicked += () => ShowSettings(true);
@@ -43,15 +47,18 @@ namespace Game.Presentation
 
             _sensitivity.RegisterValueChangedCallback(e => _commands.Enqueue(new SetMouseSensitivityCommand(e.newValue)));
             _volume.RegisterValueChangedCallback(e => _commands.Enqueue(new SetMasterVolumeCommand(e.newValue)));
+            _musicVolume.RegisterValueChangedCallback(e => _commands.Enqueue(new SetMusicVolumeCommand(e.newValue)));
 
             _state.PauseMenuOpen.Subscribe(OnPauseMenuOpenChanged);
             _state.MouseSensitivity.Subscribe(RefreshSensitivity);
             _state.MasterVolume.Subscribe(RefreshVolume);
+            _state.MusicVolume.Subscribe(RefreshMusicVolume);
 
             SetVisible(_state.PauseMenuOpen.Value);
             ShowSettings(false);
             RefreshSensitivity(_state.MouseSensitivity.Value);
             RefreshVolume(_state.MasterVolume.Value);
+            RefreshMusicVolume(_state.MusicVolume.Value);
         }
 
         public void Present(float deltaTime)
@@ -70,6 +77,7 @@ namespace Game.Presentation
             _state.PauseMenuOpen.Unsubscribe(OnPauseMenuOpenChanged);
             _state.MouseSensitivity.Unsubscribe(RefreshSensitivity);
             _state.MasterVolume.Unsubscribe(RefreshVolume);
+            _state.MusicVolume.Unsubscribe(RefreshMusicVolume);
         }
 
         void Close() => _commands.Enqueue(new SetPauseMenuOpenCommand(false));
@@ -104,6 +112,12 @@ namespace Game.Presentation
         {
             _volume.SetValueWithoutNotify(value);
             _volumeValue.text = $"{Mathf.RoundToInt(value * 100f)}%";
+        }
+
+        void RefreshMusicVolume(float value)
+        {
+            _musicVolume.SetValueWithoutNotify(value);
+            _musicVolumeValue.text = $"{Mathf.RoundToInt(value * 100f)}%";
         }
     }
 }

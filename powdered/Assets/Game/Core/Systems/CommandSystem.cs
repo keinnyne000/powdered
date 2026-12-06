@@ -45,6 +45,11 @@
                 _state.MasterVolume.Value = UnityEngine.Mathf.Clamp01(volume.Value);
                 return;
             }
+            if (command is SetMusicVolumeCommand music)
+            {
+                _state.MusicVolume.Value = UnityEngine.Mathf.Clamp01(music.Value);
+                return;
+            }
             if (command is QuitGameCommand)
             {
                 _state.QuitRequested = true;
