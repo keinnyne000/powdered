@@ -362,6 +362,31 @@ namespace Game.Core.Guns
     }
 
     /// <summary>
+    /// The enemies acquiring the step at StepIndex in GameState.EnemyUpgradeSteps. Triggered by EnemyUpgradeSystem
+    /// once the cost is known to be covered. Hook only for enemy upgrades; spends the tokens and adds the modifier.
+    /// </summary>
+    public class EnemyUpgradeAcquiredAction : GameAction
+    {
+        public readonly int StepIndex;
+        public readonly EnemyUpgradeDefinition Upgrade;
+
+        public EnemyUpgradeAcquiredAction(int stepIndex, EnemyUpgradeDefinition upgrade)
+        {
+            StepIndex = stepIndex;
+            Upgrade = upgrade;
+        }
+
+        protected override List<Modifier> GetModifiers(GameState state) => state.EnemyModifiers;
+
+        protected override void Apply(GameState state)
+        {
+            state.EnemyTokens.Value -= Upgrade.Cost;
+            state.EnemyUpgradeSteps[StepIndex].Acquired = true;
+            state.EnemyModifiers.Add(Upgrade.CreateModifier());
+        }
+    }
+
+    /// <summary>
     /// The player gaining souls (e.g. from a kill). Upgrades can change the amount.
     /// </summary>
     public class SoulsGainedAction : GameAction

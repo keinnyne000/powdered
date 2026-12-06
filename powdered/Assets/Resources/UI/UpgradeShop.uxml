@@ -17,6 +17,10 @@
         <ui:ScrollView name="shop-scroll" class="shop-scroll" mode="VerticalAndHorizontal">
             <ui:VisualElement name="shop-tree" class="shop-tree" />
         </ui:ScrollView>
+        <ui:Label text="ENEMY UPGRADES" class="enemy-section__title" />
+        <ui:ScrollView name="enemy-scroll" class="enemy-scroll" mode="Horizontal">
+            <ui:VisualElement name="enemy-paths" class="enemy-paths" />
+        </ui:ScrollView>
         <ui:Button name="shop-continue" text="CONTINUE  (TAB / ENTER)" class="shop-continue" />
     </ui:VisualElement>
 </ui:UXML>

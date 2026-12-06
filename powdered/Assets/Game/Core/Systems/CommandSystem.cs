@@ -26,6 +26,7 @@
             if (command is CloseUpgradeShopCommand)
             {
                 _state.UpgradeShopOpen.Value = false;
+                _state.EnemyUpgradesRequested = true;
                 return;
             }
             if (command is SetPauseMenuOpenCommand pause)

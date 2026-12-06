@@ -29,6 +29,7 @@ namespace Game.Core
 
         [Header("Upgrades")]
         [SerializeField] private UpgradeConfig upgradeConfig;
+        [SerializeField] private EnemyUpgradeConfig enemyUpgradeConfig;
 
         [Header("Footsteps")]
         [SerializeField] private AudioClip[] footstepClips;
@@ -127,6 +128,7 @@ namespace Game.Core
 
         // Upgrades
         public UpgradeConfig UpgradeConfig => upgradeConfig;
+        public EnemyUpgradeConfig EnemyUpgradeConfig => enemyUpgradeConfig;
 
         public AudioClip[] FootstepClips => footstepClips;
         public float FootstepVolume => footstepVolume;

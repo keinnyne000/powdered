@@ -24,6 +24,21 @@ namespace Game.Core.Guns
         public static TokenCounts operator +(TokenCounts a, TokenCounts b) =>
             new(a.Red + b.Red, a.Green + b.Green, a.Blue + b.Blue);
 
+        public static TokenCounts operator -(TokenCounts a, TokenCounts b) =>
+            new(a.Red - b.Red, a.Green - b.Green, a.Blue - b.Blue);
+
+        /// <summary>
+        /// True if there are at least as many tokens of every color as cost asks for
+        /// </summary>
+        public bool Covers(TokenCounts cost) => Red >= cost.Red && Green >= cost.Green && Blue >= cost.Blue;
+
+        public int Get(UpgradeColor color) => color switch
+        {
+            UpgradeColor.Red => Red,
+            UpgradeColor.Green => Green,
+            _ => Blue,
+        };
+
         public bool Equals(TokenCounts other) => Red == other.Red && Green == other.Green && Blue == other.Blue;
         public override bool Equals(object obj) => obj is TokenCounts other && Equals(other);
         public override int GetHashCode() => (Red * 397 ^ Green) * 397 ^ Blue;

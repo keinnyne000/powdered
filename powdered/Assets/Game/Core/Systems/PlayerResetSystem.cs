@@ -121,8 +121,6 @@ namespace Game.Core.Systems
             _state.GunCooldown = 0f;
 
             _state.EnemyModifiers.Clear();
-            // TODO: duplicated from Session; move to an enemy upgrade/difficulty system once one exists
-            _state.EnemyModifiers.Add(EnemyUpgrades.CreateFrenzy());
         }
     }
 }

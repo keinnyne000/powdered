@@ -85,6 +85,20 @@ namespace Game.Core
         /// closed by CommandSystem (CloseUpgradeShopCommand)
         /// </summary>
         public readonly Observable<bool> UpgradeShopOpen = new(false);
+        /// <summary>
+        /// Every enemy upgrade path's steps in one list, in generation order (= acquisition order). Path c is the
+        /// steps whose Upgrade.InPath(c). Grown and acquired by EnemyUpgradeSystem
+        /// </summary>
+        public readonly List<EnemyUpgradeStep> EnemyUpgradeSteps = new();
+        /// <summary>
+        /// Number of EnemyUpgradeSteps. Changes when paths grow, so the UI can use it as a refresh signal
+        /// </summary>
+        public readonly Observable<int> EnemyUpgradeStepCount = new(0);
+        /// <summary>
+        /// Enemies should acquire every affordable upgrade. Set by CommandSystem when the shop closes,
+        /// consumed by EnemyUpgradeSystem
+        /// </summary>
+        public bool EnemyUpgradesRequested;
 
         //PAUSE
         /// <summary>

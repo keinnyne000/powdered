@@ -29,8 +29,6 @@ namespace Game.Platform
         public Session(App app, GameConfig config)
         {
             State = new GameState();
-            // TODO: move to an enemy upgrade/difficulty system once one exists
-            State.EnemyModifiers.Add(EnemyUpgrades.CreateFrenzy());
             var commands = new CommandQueue();
             ViewContext = new ViewContext(commands, State, this);
             
@@ -60,12 +58,14 @@ namespace Game.Platform
             app.RegisterPausable(new EnemyVisualsSystem(State, config));
             // Upgrades
             app.Register(new UpgradeSystem(State, config));
+            app.Register(new EnemyUpgradeSystem(State, config)); // after UpgradeSystem: counts tokens from this tick's purchases
 
             // Presentation
             var hudRoot = UiDocumentFactory.Create("UI/Hud", app.transform);
             app.Register(new HudPresentationSystem(State, hudRoot));
             var shopRoot = UiDocumentFactory.Create("UI/UpgradeShop", app.transform);
             app.Register(new UpgradeShopPresentationSystem(State, commands, shopRoot));
+            app.Register(new EnemyUpgradePathsPresentationSystem(State, shopRoot));
             var pauseRoot = UiDocumentFactory.Create("UI/PauseMenu", app.transform);
             app.Register(new PauseMenuPresentationSystem(State, commands, pauseRoot));
             app.Register(new VfxSystem(State, new VfxState()));
