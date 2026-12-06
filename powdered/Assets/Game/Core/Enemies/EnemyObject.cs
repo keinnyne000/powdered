@@ -18,6 +18,7 @@ namespace Game.Core.Enemies
     public sealed class EnemyObject : MonoBehaviour, IDamageable
     {
         [HideInInspector] public float currentHealth = -1;
+        [HideInInspector] public float maxHealth = -1;
         [HideInInspector] public EnemyType type;
         [HideInInspector] public HashSet<EnemyObject> DeadEnemies = null;
         public event Action<EnemyObject> OnTakeDamage;

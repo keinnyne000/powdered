@@ -207,6 +207,11 @@ namespace Game.Core.Systems
                 Object.Destroy(enemy);
                 return;
             }
+            // Set before the spawn actions so modifiers can change it.
+            // Currently every enemy is a drone, so health comes from DroneConfig.
+            // TODO: per-type max health once multiple enemy types spawn
+            enemy.maxHealth = enemy.currentHealth = _config.DroneConfig.maxHealth;
+
             // Player modifiers first, then enemy modifiers; position edits carry through to the enemy instance
             var playerSpawn = new EnemySpawnedAction(enemy, position, Team.Player);
             playerSpawn.Trigger(_state);
@@ -216,7 +221,7 @@ namespace Game.Core.Systems
             
             // Give it the dead enemies list so it can notify when it dies
             enemy.DeadEnemies = _state.DeadEnemies;
-            
+
             // Add this enemy to the new enemies list so other systems can do stuff to the new enemy
             // IE, spawn/bind visuals
             _state.NewEnemies.Add(enemy);

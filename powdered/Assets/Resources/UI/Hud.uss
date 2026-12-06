@@ -9,6 +9,33 @@
     padding: 40px;
 }
 
+/* Enemy health bars: full-screen layer; bars placed in panel space by EnemyHealthBarPresentationSystem.
+   Absolute children ignore .hud-root's padding, so zero insets line up with the panel origin. */
+.hud-enemy-bars {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.hud-enemy-bar {
+    position: absolute;
+    width: 60px;
+    height: 8px;
+    margin-left: -30px;
+    margin-top: -4px;
+    background-color: rgba(0, 0, 0, 0.6);
+    border-width: 1px;
+    border-color: rgb(0, 0, 0);
+}
+
+.hud-enemy-bar__fill {
+    height: 100%;
+    width: 100%;
+    background-color: rgb(230, 70, 60);
+}
+
 /* Crosshair: screen center, a "+" rotated 45deg into an "x" */
 .hud-crosshair {
     position: absolute;

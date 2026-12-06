@@ -27,6 +27,12 @@ namespace Game.Core
         [SerializeField] private GameObject enemyPrefab;
         [SerializeField] private List<EnemyVisualLookup> enemyVisualLookups;
 
+        [Header("Enemy Health Bars")]
+        [Tooltip("Bars are hidden for enemies farther than this from the camera")]
+        [SerializeField, Min(0f)] private float enemyHealthBarMaxDistance = 80f;
+        [Tooltip("World-space height above the enemy's pivot the bar is drawn at")]
+        [SerializeField] private float enemyHealthBarHeightOffset = 1.5f;
+
         [Header("Upgrades")]
         [SerializeField] private UpgradeConfig upgradeConfig;
         [SerializeField] private EnemyUpgradeConfig enemyUpgradeConfig;
@@ -123,6 +129,8 @@ namespace Game.Core
         public EnemySpawnSystemConfig EnemySpawnSystemConfig => enemySpawnSystemConfig;
         public GameObject EnemyPrefab => enemyPrefab;
         public List<EnemyVisualLookup> EnemyVisualLookups => enemyVisualLookups;
+        public float EnemyHealthBarMaxDistance => enemyHealthBarMaxDistance;
+        public float EnemyHealthBarHeightOffset => enemyHealthBarHeightOffset;
 
         public DroneConfig DroneConfig => droneConfig;
 

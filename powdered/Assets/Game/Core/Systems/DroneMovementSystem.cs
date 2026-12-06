@@ -11,6 +11,9 @@ namespace Game.Core.Systems
     [Serializable]
     public class DroneConfig
     {
+        [Header("Health")]
+        [Min(1f)] public float maxHealth = 100f;
+
         [Header("Movement")]
         public float maxSpeed = 3f;
         [Tooltip("How far (flat distance) the drone hovers from the player")]

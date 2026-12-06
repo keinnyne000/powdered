@@ -63,6 +63,7 @@ namespace Game.Platform
             // Presentation
             var hudRoot = UiDocumentFactory.Create("UI/Hud", app.transform);
             app.Register(new HudPresentationSystem(State, hudRoot));
+            app.Register(new EnemyHealthBarPresentationSystem(State, config, new EnemyHealthBarState(), hudRoot));
             var shopRoot = UiDocumentFactory.Create("UI/UpgradeShop", app.transform);
             app.Register(new UpgradeShopPresentationSystem(State, commands, shopRoot));
             app.Register(new EnemyUpgradePathsPresentationSystem(State, shopRoot));
