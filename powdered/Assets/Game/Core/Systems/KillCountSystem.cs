@@ -22,6 +22,9 @@ namespace Game.Core.Systems
 
         public void Tick(float dt)
         {
+            if (_state.ResetRequested)
+                _countedLastTick.Clear();
+
             int newKills = 0;
             foreach (var dead in _state.DeadEnemies)
             {

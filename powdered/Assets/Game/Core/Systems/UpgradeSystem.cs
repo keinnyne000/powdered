@@ -42,15 +42,24 @@ namespace Game.Core.Systems
         public const int RootBranches = 3;
 
         readonly GameState _state;
+        readonly UpgradeConfig _cfg;
 
         public UpgradeSystem(GameState state, GameConfig config)
         {
             _state = state;
-            GenerateTree(config.UpgradeConfig ?? new UpgradeConfig());
+            _cfg = config.UpgradeConfig ?? new UpgradeConfig();
+            GenerateTree(_cfg);
         }
 
         public void Tick(float deltaTime)
         {
+            // Player died: new run, new tree. Count is reset after the tree so refresh subscribers see the new one
+            if (_state.ResetRequested)
+            {
+                GenerateTree(_cfg);
+                _state.OwnedUpgradeCount.Value = 0;
+            }
+
             foreach (int nodeIndex in _state.UpgradePurchaseRequests)
                 Purchase(nodeIndex);
             _state.UpgradePurchaseRequests.Clear();

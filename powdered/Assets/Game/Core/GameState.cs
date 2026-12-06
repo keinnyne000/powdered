@@ -24,6 +24,11 @@ namespace Game.Core
         /// </summary>
         public float TimeSinceLastHit;
 
+        /// <summary>
+        /// True for the single tick in which the run resets (player died). Set and cleared by PlayerResetSystem;
+        /// systems with private run state reset it when they see this
+        /// </summary>
+        public bool ResetRequested;
 
         //Camera
         public float xRotation;
@@ -75,6 +80,17 @@ namespace Game.Core
         /// Node indices the player asked to buy. Filled by CommandSystem, drained by UpgradeSystem
         /// </summary>
         public readonly List<int> UpgradePurchaseRequests = new();
+        /// <summary>
+        /// True while the end-of-wave upgrade shop is shown. Opened by EnemySpawnSystem on wave clear,
+        /// closed by CommandSystem (CloseUpgradeShopCommand)
+        /// </summary>
+        public readonly Observable<bool> UpgradeShopOpen = new(false);
+
+        //PAUSE
+        /// <summary>
+        /// While true, App skips systems registered with RegisterPausable
+        /// </summary>
+        public bool SimulationPaused => UpgradeShopOpen.Value;
 
         //VIEWMODEL
         /// <summary>

@@ -25,6 +25,10 @@ namespace Game.Core.Systems
 
         public void Tick(float dt)
         {
+            // Run reset destroys every enemy without going through DeadEnemies
+            if (_state.ResetRequested)
+                _cooldowns.Clear();
+
             foreach (var dead in _state.DeadEnemies)
                 _cooldowns.Remove(dead);
 

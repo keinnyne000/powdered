@@ -35,7 +35,7 @@ namespace Game.Platform
             GameConfig = config;
             
             var input = new InputService();
-            app.Register(new PlayerResetSystem(State));
+            app.Register(new PlayerResetSystem(State)); // must stay FIRST: owns GameState.ResetRequested for the tick
             app.Register(new QuitSystem());
             app.Register(new KillCountSystem(State));
             app.Register(new LevelSpawnSystem(State, config));

@@ -83,6 +83,10 @@ namespace Game.Core.Systems
         {
             _state.PlayerContacts.Clear();
 
+            // Run reset destroys every enemy without going through DeadEnemies
+            if (_state.ResetRequested)
+                _drones.Clear();
+
             foreach (var dead in _state.DeadEnemies)
                 _drones.Remove(dead);
 

@@ -10,7 +10,8 @@ namespace Game.Platform
     {
         private readonly HashSet<ViewRegistry> _registries = new();
         
-        private readonly List<ISimulationSystem> _simulation = new List<ISimulationSystem>();
+        // One ordered list so pausable and non-pausable systems keep their registration order
+        private readonly List<(ISimulationSystem system, bool pausable)> _simulation = new();
         private readonly List<IPresentationSystem> _presentation = new List<IPresentationSystem>();
         
         private Session _session;
@@ -20,7 +21,12 @@ namespace Game.Platform
         /// Registers an ISimulationSystem to be called each frame in order in which it was registered
         /// </summary>
         /// <param name="system"></param>
-        public void Register(ISimulationSystem system) => _simulation.Add(system);
+        public void Register(ISimulationSystem system) => _simulation.Add((system, false));
+
+        /// <summary>
+        /// Like Register(ISimulationSystem), but the system is skipped while GameState.SimulationPaused is true
+        /// </summary>
+        public void RegisterPausable(ISimulationSystem system) => _simulation.Add((system, true));
 
         /// <summary>
         /// Registers an IPresentationSystem to be called each LateUpdate in order in which it was registered
@@ -50,8 +56,12 @@ namespace Game.Platform
         void Update()
         {
             var dt = Time.deltaTime;
-            foreach (var system in _simulation)
+            bool paused = _session != null && _session.State.SimulationPaused;
+            foreach (var (system, pausable) in _simulation)
+            {
+                if (pausable && paused) continue;
                 system.Tick(dt);
+            }
         }
 
         //! Warning, the current implementation of this method (GetViewRegistriesInScene)
