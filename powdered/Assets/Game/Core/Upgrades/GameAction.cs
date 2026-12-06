@@ -361,7 +361,13 @@ namespace Game.Core.Guns
 
         protected override void Apply(GameState state)
         {
-            state.PlayerModifiers.Add(Upgrade.CreateModifier());
+            Modifier created = Upgrade.CreateModifier();
+            Modifier existing = state.PlayerModifiers.Find(m => Equals(m.Key, created.Key));
+            if (existing != null)
+                existing.Stacks++;
+            else
+                state.PlayerModifiers.Add(created);
+
             state.EnemyTokens.Value += Tokens;
         }
     }

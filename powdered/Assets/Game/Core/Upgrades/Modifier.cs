@@ -6,9 +6,23 @@ namespace Game.Core.Guns
     public class Modifier
     {
         public object Key;
+        // How many times this upgrade was bought. Buying it again increments this instead of adding a second Modifier
+        public int Stacks = 1;
         private readonly List<Action<GameAction, GameState>> _handlers = new();
 
         public Modifier(object key) => Key = key;
+
+        /// <summary>
+        /// Registers a handler to run for game actions of type T, given the current stack count
+        /// </summary>
+        public Modifier Register<T>(Action<T, GameState, int> handler) where T : GameAction
+        {
+            _handlers.Add((action, state) =>
+            {
+                if (action is T typed) handler(typed, state, Stacks);
+            });
+            return this;
+        }
 
         /// <summary>
         /// Registers a handler to run for game actions of type T

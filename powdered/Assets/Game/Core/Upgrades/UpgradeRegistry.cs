@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using UnityEngine;
 
 namespace Game.Core.Guns
 {
@@ -87,14 +88,14 @@ namespace Game.Core.Guns
             "+5 damage",
             UpgradeColor.Red, 4, new TokenCounts(1, 0, 0),
             () => new Modifier("Upgrade-HeavyRounds")
-                .Register<ShootGameAction>((shot, state) => shot.BonusDamage += 5f));
+                .Register<ShootGameAction>((shot, state, stacks) => shot.BonusDamage += 5f * stacks));
 
         public static readonly UpgradeDefinition Executioner = new(
             "Executioner",
             "+1 soul per kill",
             UpgradeColor.Red, 5, new TokenCounts(2, 0, 0),
             () => new Modifier("Upgrade-Executioner")
-                .Register<EnemyKilledAction>((kill, state) => new SoulsGainedAction(1).Trigger(state)));
+                .Register<EnemyKilledAction>((kill, state, stacks) => new SoulsGainedAction(stacks).Trigger(state)));
 
         // BLUE
         public static readonly UpgradeDefinition RapidFire = new(
@@ -102,7 +103,7 @@ namespace Game.Core.Guns
             "Shoot 25% faster",
             UpgradeColor.Blue, 3, new TokenCounts(0, 0, 1),
             () => new Modifier("Upgrade-RapidFire")
-                .Register<ShootGameAction>((shot, state) => shot.FireRateMultiplier += 0.25f));
+                .Register<ShootGameAction>((shot, state, stacks) => shot.FireRateMultiplier += 0.25f * stacks));
 
         public static readonly UpgradeDefinition SecondWind = new(
             "Second Wind",
@@ -119,7 +120,7 @@ namespace Game.Core.Guns
             "Jump 25% higher",
             UpgradeColor.Green, 2, new TokenCounts(0, 1, 0),
             () => new Modifier("Upgrade-SpringLegs")
-                .Register<PlayerJumpAction>((jump, state) => jump.Force *= SpringLegsMultiplier));
+                .Register<PlayerJumpAction>((jump, state, stacks) => jump.Force *= Mathf.Pow(SpringLegsMultiplier, stacks)));
 
         public const float DashBurstForce = 15f;
 
@@ -128,8 +129,8 @@ namespace Game.Core.Guns
             "Dashing launches you in the direction you're moving",
             UpgradeColor.Green, 3, new TokenCounts(1, 1, 0),
             () => new Modifier("Upgrade-DashBurst")
-                .Register<PlayerDashAction>((dash, state) =>
-                    new PlayerKnockbackAction(dash.Direction * DashBurstForce).Trigger(state)));
+                .Register<PlayerDashAction>((dash, state, stacks) =>
+                    new PlayerKnockbackAction(dash.Direction * (DashBurstForce * stacks)).Trigger(state)));
 
         public static readonly IReadOnlyList<UpgradeDefinition> All = new[]
         {
