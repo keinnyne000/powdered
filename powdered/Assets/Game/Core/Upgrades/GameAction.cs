@@ -222,6 +222,10 @@ namespace Game.Core.Guns
         // The projectile that caused this. Null if the damage came from something else
         public readonly Projectile Source;
         public float Damage;
+        // Flat damage added before DamageMultiplier
+        public float BonusDamage;
+        // Additive pool: 1 = normal, +0.2 per "+20% damage". Final damage = (Damage + BonusDamage) * DamageMultiplier
+        public float DamageMultiplier = 1f;
 
         public EnemyDamagedAction(IDamageable target, float damage, Vector3 point, Projectile source)
         {
@@ -234,7 +238,7 @@ namespace Game.Core.Guns
         protected override List<Modifier> GetModifiers(GameState state) => state.PlayerModifiers;
 
         protected override void Apply(GameState state) =>
-            new EnemyTakeDamageAction(Target, Damage, Point, Source).Trigger(state);
+            new EnemyTakeDamageAction(Target, (Damage + BonusDamage) * DamageMultiplier, Point, Source).Trigger(state);
     }
 
     /// <summary>
@@ -340,6 +344,21 @@ namespace Game.Core.Guns
             if (before > 0f && after <= 0f)
                 Debug.Log("Player died");   // nothing handles death yet
         }
+    }
+
+    /// <summary>
+    /// The player regaining health. Upgrades can change the amount. Clamped to max health.
+    /// </summary>
+    public class PlayerHealAction : GameAction
+    {
+        public float Amount;
+
+        public PlayerHealAction(float amount) => Amount = amount;
+
+        protected override List<Modifier> GetModifiers(GameState state) => state.PlayerModifiers;
+
+        protected override void Apply(GameState state) =>
+            state.PlayerHealth.Value = Mathf.Min(GameState.PlayerMaxHealth, state.PlayerHealth.Value + Mathf.Max(0f, Amount));
     }
 
     /// <summary>
