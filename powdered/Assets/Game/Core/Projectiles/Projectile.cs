@@ -59,6 +59,8 @@ namespace Game.Core.Projectiles
             Pierce = request.Pierce;
             IsProc = request.IsProc;
             Owner = request.Owner;
+            if (request.Ignore != null)
+                HitTargets = new HashSet<IDamageable> { request.Ignore };
         }
     }
 
@@ -86,5 +88,7 @@ namespace Game.Core.Projectiles
         public bool IsProc;
         // The enemy that fired this. Null for player projectiles
         public EnemyObject Owner;
+        // Optional. Never hit by this projectile
+        public IDamageable Ignore;
     }
 }

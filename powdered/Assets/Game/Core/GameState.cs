@@ -3,6 +3,7 @@ using Game.Core.Audio;
 using Game.Core.Enemies;
 using Game.Core.Guns;
 using Game.Core.Projectiles;
+using Game.Core.Systems;
 using Game.Core.Vfx;
 using UnityEngine;
 
@@ -237,6 +238,10 @@ namespace Game.Core
         /// Projectiles queued by ProjectileSpawnAction. Drained and spawned by ProjectileSystem
         /// </summary>
         public readonly List<ProjectileSpawnRequest> ProjectileSpawnRequests = new();
+        /// <summary>
+        /// Shards upgrades want fired at enemies. Drained by ProcShotSystem on its next tick
+        /// </summary>
+        public readonly List<ProcShotRequest> ProcShotRequests = new();
 
         // VFX
         /// <summary>

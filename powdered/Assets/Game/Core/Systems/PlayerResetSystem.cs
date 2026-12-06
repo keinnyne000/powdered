@@ -102,6 +102,7 @@ namespace Game.Core.Systems
             }
             _state.Projectiles.Clear();
             _state.ProjectileSpawnRequests.Clear();
+            _state.ProcShotRequests.Clear();
         }
 
         /// <summary>

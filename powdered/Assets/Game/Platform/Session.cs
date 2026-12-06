@@ -52,6 +52,7 @@ namespace Game.Platform
             app.RegisterPausable(new EnemySpawnSystem(State, config));
             app.RegisterPausable(new DroneMovementSystem(State, config));
             app.RegisterPausable(new DroneShootSystem(State, config));
+            app.RegisterPausable(new ProcShotSystem(State)); // before ProjectileSystem: its shards spawn this tick
             app.RegisterPausable(new ProjectileSystem(State));
             app.RegisterPausable(new PlayerHealthSystem(State, config));
             app.RegisterPausable(new EnemyReapSystem(State, config));
