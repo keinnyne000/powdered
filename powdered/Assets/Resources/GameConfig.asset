@@ -32,6 +32,12 @@ MonoBehaviour:
     whiskerSpread: 1
     avoidStrength: 2
     climbBias: 1.5
+    collisionRadius: 0.5
+    skinWidth: 0.05
+    separationRadius: 3
+    separationStrength: 2
+    bobAmplitude: 0.4
+    bobFrequency: 0.25
     projectilePrefab: {fileID: 1367999073698067882, guid: 18cbbfbe7016bec44b2360b8d312e3ce, type: 3}
     fireInterval: 2
     fireRange: 20
@@ -44,15 +50,45 @@ MonoBehaviour:
       m_Bits: 4294967295
     contactDistance: 1.5
   enemySpawnSystemConfig:
-    timeBetweenSpawns: 5
-    maxEnemies: 5
+    timeBetweenWaves: 5
+    baseEnemyCount: 3
+    enemiesPerWave: 2
+    groupCount: 2
+    minZoneDistance: 35
+    maxZoneDistance: 65
+    groupScatterRadius: 2
   enemyPrefab: {fileID: 7113551622904503216, guid: 0b01780e248d20147a200e2c08fcb539, type: 3}
   enemyVisualLookups:
   - type: 0
     prefab: {fileID: 8058631588466238452, guid: d0248c670c2512b4e88e933a8ebdb34f, type: 3}
+  upgradeConfig:
+    soulsPerKill: 1
+    maxDepth: 3
+    minChildren: 1
+    maxChildren: 2
   footstepClips:
   - {fileID: 8300000, guid: c8a380a1b1851e145b7f629c1c6d0172, type: 3}
   footstepVolume: 0.42
   footstepDistance: 2
   healthRegenDelay: 3
   healthRegenPerSecond: 25
+  maxWalkSpeed: 5.5
+  groundAcceleration: 70
+  groundDeceleration: 60
+  groundOverspeedDeceleration: 20
+  airAcceleration: 40
+  airMaxSpeed: 5.5
+  jumpForce: 8
+  gravity: 20
+  mouseSensitivity: 0.15
+  viewmodelFov: 60
+  bobAmplitude: {x: 0.015, y: 0.01}
+  bobCyclesPerMeter: 0.25
+  bobReferenceSpeed: 5.5
+  bobBlendSpeed: 8
+  sunPrefab: {fileID: 2584879783014766581, guid: 0658983d1bfe7ac41a605ef218c8520d, type: 3}
+  sunDistance: 900
+  sunAngularDiameter: 8
+  sunStepInterval: 0.5
+  sunStepDegrees: 23
+  sunTumbleAxis: {x: 0.3, y: 1, z: 0.5}

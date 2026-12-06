@@ -1,10 +1,12 @@
 ﻿using Game.Core;
 using Game.Core.Audio;
 using Game.Core.Guns;
+using Game.Core.Sky;
 using Game.Core.Systems;
 using Game.Core.Vfx;
 using Game.Presentation;
 using Game.Presentation.Audio;
+using Game.Presentation.Sky;
 using Game.Presentation.Vfx;
 using Presentation.Game.Presentation;
 
@@ -65,6 +67,7 @@ namespace Game.Platform
             app.Register(new UpgradeShopPresentationSystem(State, commands, shopRoot));
             app.Register(new VfxSystem(State, new VfxState()));
             app.Register(new AudioSystem(State, new AudioState()));
+            app.Register(new SkySystem(config, new SkyState()));
         }
 
         public void RequestRestart()

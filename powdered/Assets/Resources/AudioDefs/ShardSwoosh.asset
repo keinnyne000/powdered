@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: ShardSwoosh
   m_EditorClassIdentifier: Game.Core::Game.Core.Audio.AudioDefinition
   clip: {fileID: 8300000, guid: 9274ae1178245fb4695a8bb6dae8f392, type: 3}
-  volume: 1
+  volume: 2.2
   pitch: 1.64
   startOffset: 0.3
   endOffset: 0.3

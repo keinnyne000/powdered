@@ -72,6 +72,20 @@ namespace Game.Core
         [Tooltip("How fast the bob eases in/out (weight per second)")]
         [SerializeField, Min(0f)] private float bobBlendSpeed = 8f;
 
+        [Header("Sky")]
+        [Tooltip("Low-poly sun mesh (emissive Toon material, no shadows), placed opposite the Lighting Sun Source")]
+        [SerializeField] private GameObject sunPrefab;
+        [Tooltip("Distance from the camera the sun is drawn at. Must stay below the camera far plane")]
+        [SerializeField, Min(1f)] private float sunDistance = 900f;
+        [Tooltip("Apparent size of the sun (degrees)")]
+        [SerializeField, Range(0.5f, 45f)] private float sunAngularDiameter = 8f;
+        [Tooltip("Seconds between rotation snaps")]
+        [SerializeField, Min(0.01f)] private float sunStepInterval = 0.5f;
+        [Tooltip("Degrees turned per snap. Avoid divisors of 72/120 so the silhouette doesn't repeat")]
+        [SerializeField] private float sunStepDegrees = 23f;
+        [Tooltip("World axis the sun tumbles around; tilted so each snap shows a new silhouette")]
+        [SerializeField] private Vector3 sunTumbleAxis = new Vector3(0.3f, 1f, 0.5f);
+
 
         // This pattern exposes a read only method to get each field
         public GameObject PlayerPrefab => playerPrefab;
@@ -93,6 +107,14 @@ namespace Game.Core
         public float BobCyclesPerMeter => bobCyclesPerMeter;
         public float BobReferenceSpeed => bobReferenceSpeed;
         public float BobBlendSpeed => bobBlendSpeed;
+
+        // Sky
+        public GameObject SunPrefab => sunPrefab;
+        public float SunDistance => sunDistance;
+        public float SunAngularDiameter => sunAngularDiameter;
+        public float SunStepInterval => sunStepInterval;
+        public float SunStepDegrees => sunStepDegrees;
+        public Vector3 SunTumbleAxis => sunTumbleAxis;
 
 
 
