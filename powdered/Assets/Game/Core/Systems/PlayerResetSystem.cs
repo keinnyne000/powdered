@@ -121,6 +121,7 @@ namespace Game.Core.Systems
 
             _state.PlayerModifiers.Clear();
             _state.GunCooldown = 0f;
+            _state.KillHasteUntil = 0f;
 
             _state.EnemyModifiers.Clear();
 

@@ -22,6 +22,8 @@ namespace Game.Core.Enemies
         // Absorbs damage before health. Never regenerates. 0 = no shield
         [HideInInspector] public float shieldHealth = 0;
         [HideInInspector] public float maxShield = 0;
+        // Times the player has damaged this enemy. Incremented by EnemyDamagedAction
+        [HideInInspector] public int PlayerHitCount = 0;
         [HideInInspector] public EnemyType type;
         [HideInInspector] public HashSet<EnemyObject> DeadEnemies = null;
         public event Action<EnemyObject> OnTakeDamage;

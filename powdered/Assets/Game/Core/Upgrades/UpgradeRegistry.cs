@@ -1,6 +1,10 @@
 using System;
 using System.Collections.Generic;
+using Game.Core.Enemies;
+using Game.Core.Projectiles;
+using Game.Core.Systems;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 namespace Game.Core.Guns
 {
@@ -105,13 +109,6 @@ namespace Game.Core.Guns
             () => new Modifier("Upgrade-RapidFire")
                 .Register<ShootGameAction>((shot, state, stacks) => shot.FireRateMultiplier += 0.25f * stacks));
 
-        public static readonly UpgradeDefinition SecondWind = new(
-            "Second Wind",
-            "Heal to full when a wave starts",
-            UpgradeColor.Blue, 4, new TokenCounts(0, 1, 1),
-            () => new Modifier("Upgrade-SecondWind")
-                .Register<WaveStartedAction>((wave, state) => state.PlayerHealth.Value = state.Stats.MaxHealth.Value));
-
         // GREEN
         public const float SpringLegsMultiplier = 1.25f;
 
@@ -132,9 +129,258 @@ namespace Game.Core.Guns
                 .Register<PlayerDashAction>((dash, state, stacks) =>
                     new PlayerKnockbackAction(dash.Direction * (DashBurstForce * stacks)).Trigger(state)));
 
+        // ---------------------------------------------------------------------------------------------------------
+        // Augments. (!) Costs and token grants are placeholders, like the ones above
+
+        // RED
+        public const float GiantSlayerMaxHealthFraction = 0.05f;
+
+        public static readonly UpgradeDefinition GiantSlayer = new(
+            "Giant Slayer",
+            "Hits deal +5% of the enemy's max health as bonus damage",
+            UpgradeColor.Red, 4, new TokenCounts(1, 0, 0),
+            () => new Modifier("Upgrade-GiantSlayer")
+                .Register<EnemyDamagedAction>((hit, state, stacks) =>
+                {
+                    if (hit.Target is EnemyObject enemy)
+                        hit.BonusDamage += GiantSlayerMaxHealthFraction * stacks * enemy.maxHealth;
+                }));
+
+        public const float SplinterSpreadDegrees = 6f;
+
+        public static readonly UpgradeDefinition Splinter = new(
+            "Splinter",
+            "Throw an extra, less accurate shard with every shot",
+            UpgradeColor.Red, 4, new TokenCounts(1, 0, 0),
+            () => new Modifier("Upgrade-Splinter")
+                .Register<ShootGameAction>((shot, state, stacks) =>
+                {
+                    shot.ExtraProjectiles += stacks;
+                    shot.ExtraSpreadDegrees = Mathf.Max(shot.ExtraSpreadDegrees, SplinterSpreadDegrees);
+                }));
+
+        public const float RicochetRange = 5f;
+        public const float RicochetRangePerExtraStack = 2f;
+
+        public static readonly UpgradeDefinition Ricochet = new(
+            "Ricochet",
+            "Hitting an enemy fires shards at enemies within 5m (+2m per extra stack). They count as hits",
+            UpgradeColor.Red, 5, new TokenCounts(2, 0, 0),
+            () =>
+            {
+                var nearby = new List<EnemyObject>(); // scratch buffer, not state
+                return new Modifier("Upgrade-Ricochet")
+                    .Register<EnemyDamagedAction>((hit, state, stacks) =>
+                    {
+                        if (hit.IsProc || hit.Target is not EnemyObject struck) return;
+                        float range = RicochetRange + RicochetRangePerExtraStack * (stacks - 1);
+                        EnemyQuery.InRadius(state, hit.Point, range, struck, nearby);
+                        foreach (var enemy in nearby)
+                            state.ProcShotRequests.Add(new ProcShotRequest
+                            {
+                                Origin = hit.Point, Target = enemy, Damage = hit.Damage, Ignore = struck,
+                            });
+                    });
+            });
+
+        public const float BloodrushFireRatePerStack = 0.15f;
+        public const float BloodrushDuration = 3f;
+
+        public static readonly UpgradeDefinition Bloodrush = new(
+            "Bloodrush",
+            "Killing an enemy makes you shoot 15% faster for 3s",
+            UpgradeColor.Red, 4, new TokenCounts(1, 0, 0),
+            () => new Modifier("Upgrade-Bloodrush")
+                .Register<EnemyKilledAction>((kill, state, stacks) => state.KillHasteUntil = Time.time + BloodrushDuration)
+                .Register<ShootGameAction>((shot, state, stacks) =>
+                {
+                    if (Time.time < state.KillHasteUntil)
+                        shot.FireRateMultiplier += BloodrushFireRatePerStack * stacks;
+                }));
+
+        public const float SkyfallDamagePerStack = 0.2f;
+
+        public static readonly UpgradeDefinition Skyfall = new(
+            "Skyfall",
+            "+20% damage while airborne",
+            UpgradeColor.Red, 3, new TokenCounts(1, 0, 0),
+            () => new Modifier("Upgrade-Skyfall")
+                .Register<EnemyDamagedAction>((hit, state, stacks) =>
+                {
+                    if (!state.isGrounded)
+                        hit.DamageMultiplier += SkyfallDamagePerStack * stacks;
+                }));
+
+        public static readonly UpgradeDefinition PiercingShards = new(
+            "Piercing Shards",
+            "Shards pierce 1 more enemy",
+            UpgradeColor.Red, 4, new TokenCounts(1, 0, 0),
+            () => new Modifier("Upgrade-PiercingShards")
+                .Register<ProjectileSpawnAction>((spawn, state, stacks) =>
+                {
+                    if (spawn.Request.Team == Team.Player)
+                        spawn.Request.Pierce += stacks;
+                }));
+
+        public const float ShieldbreakerDamagePerStack = 0.5f;
+
+        public static readonly UpgradeDefinition Shieldbreaker = new(
+            "Shieldbreaker",
+            "+50% damage to shielded enemies",
+            UpgradeColor.Red, 3, new TokenCounts(1, 0, 0),
+            () => new Modifier("Upgrade-Shieldbreaker")
+                .Register<EnemyDamagedAction>((hit, state, stacks) =>
+                {
+                    if (hit.Target is EnemyObject { shieldHealth: > 0f })
+                        hit.DamageMultiplier += ShieldbreakerDamagePerStack * stacks;
+                }));
+
+        public const float RelentlessDamagePerHit = 0.1f;
+
+        public static readonly UpgradeDefinition Relentless = new(
+            "Relentless",
+            "+10% damage for each earlier hit on the same enemy",
+            UpgradeColor.Red, 5, new TokenCounts(2, 0, 0),
+            () => new Modifier("Upgrade-Relentless")
+                .Register<EnemyDamagedAction>((hit, state, stacks) =>
+                {
+                    if (hit.Target is EnemyObject enemy)
+                        hit.DamageMultiplier += RelentlessDamagePerHit * stacks * enemy.PlayerHitCount;
+                }));
+
+        // GREEN
+        public const float LeechHealPerStack = 3f;
+
+        public static readonly UpgradeDefinition Leech = new(
+            "Leech",
+            "Hitting an enemy heals 3 health",
+            UpgradeColor.Green, 4, new TokenCounts(0, 1, 0),
+            () => new Modifier("Upgrade-Leech")
+                .Register<EnemyDamagedAction>((hit, state, stacks) =>
+                    new PlayerHealAction(LeechHealPerStack * stacks).Trigger(state)));
+
+        public const float VitalityMaxHealthPerStack = 50f;
+
+        public static readonly UpgradeDefinition Vitality = new(
+            "Vitality",
+            "+50 max health",
+            UpgradeColor.Green, 3, new TokenCounts(0, 1, 0),
+            () => new Modifier("Upgrade-Vitality")
+                .Register<PlayerStatsAction>((stats, state, stacks) => stats.MaxHealth += VitalityMaxHealthPerStack * stacks));
+
+        public const float SecondWindHealPerStack = 20f;
+
+        public static readonly UpgradeDefinition SecondWind = new(
+            "Second Wind",
+            "Heal 20 health when a wave starts",
+            UpgradeColor.Green, 3, new TokenCounts(0, 1, 0),
+            () => new Modifier("Upgrade-SecondWind")
+                .Register<WaveStartedAction>((wave, state, stacks) =>
+                    new PlayerHealAction(SecondWindHealPerStack * stacks).Trigger(state)));
+
+        public const float DevourMaxHealthPerKill = 2f;
+
+        public static readonly UpgradeDefinition Devour = new(
+            "Devour",
+            "Killing an enemy permanently grants 2 max health",
+            UpgradeColor.Green, 5, new TokenCounts(0, 2, 0),
+            () => new Modifier("Upgrade-Devour")
+                .Register<EnemyKilledAction>((kill, state, stacks) =>
+                {
+                    state.PermanentMaxHealthBonus += DevourMaxHealthPerKill * stacks;
+                    new PlayerStatsAction(state).Trigger(state);
+                }));
+
+        public const float ThornsDamagePerStack = 2f;
+
+        public static readonly UpgradeDefinition Thorns = new(
+            "Thorns",
+            "When an enemy hits you, deal 2 damage back to it. Counts as a hit",
+            UpgradeColor.Green, 3, new TokenCounts(0, 1, 0),
+            () => new Modifier("Upgrade-Thorns")
+                .Register<PlayerDamagedAction>((damaged, state, stacks) =>
+                {
+                    var attacker = damaged.Attacker;
+                    if (attacker == null || state.DeadEnemies.Contains(attacker)) return;
+                    new EnemyDamagedAction(attacker, ThornsDamagePerStack * stacks, attacker.transform.position, null)
+                        { IsProc = true }.Trigger(state);
+                }));
+
+        // BLUE
+        public static readonly UpgradeDefinition Updraft = new(
+            "Updraft",
+            "Jump one more time in mid-air",
+            UpgradeColor.Blue, 4, new TokenCounts(0, 0, 1),
+            () => new Modifier("Upgrade-Updraft")
+                .Register<PlayerStatsAction>((stats, state, stacks) => stats.AirJumps += stacks));
+
+        public const float FeatherweightAirControlPerStack = 0.15f;
+
+        public static readonly UpgradeDefinition Featherweight = new(
+            "Featherweight",
+            "+15% air control",
+            UpgradeColor.Blue, 2, new TokenCounts(0, 0, 1),
+            () => new Modifier("Upgrade-Featherweight")
+                .Register<PlayerStatsAction>((stats, state, stacks) =>
+                    stats.AirAccelerationMultiplier += FeatherweightAirControlPerStack * stacks));
+
+        public const float SoulHarvestChance = 0.3f;
+
+        public static readonly UpgradeDefinition SoulHarvest = new(
+            "Soul Harvest",
+            "30% chance for an extra soul per kill",
+            UpgradeColor.Blue, 4, new TokenCounts(0, 0, 1),
+            () => new Modifier("Upgrade-SoulHarvest")
+                .Register<EnemyKilledAction>((kill, state, stacks) =>
+                {
+                    int souls = 0;
+                    for (int i = 0; i < stacks; i++)
+                        if (Random.value < SoulHarvestChance) souls++;
+                    if (souls > 0) new SoulsGainedAction(souls).Trigger(state);
+                }));
+
+        public const float AmbushChancePerStack = 0.1f;
+
+        public static readonly UpgradeDefinition Ambush = new(
+            "Ambush",
+            "10% chance to fire a shard at each enemy as it spawns. Counts as a hit",
+            UpgradeColor.Blue, 4, new TokenCounts(0, 0, 1),
+            () => new Modifier("Upgrade-Ambush")
+                .Register<EnemySpawnedAction>((spawn, state, stacks) =>
+                {
+                    if (state.CurrentGun == null || state.playerTransform == null) return;
+                    // Each stack is its own roll; one shard at most
+                    if (Random.value >= 1f - Mathf.Pow(1f - AmbushChancePerStack, stacks)) return;
+                    Vector3 origin = state.ViewmodelMuzzle != null
+                        ? state.ViewmodelMuzzle.position
+                        : state.playerTransform.position + Vector3.up;
+                    // Resolved next tick by ProcShotSystem, after the enemy has been placed
+                    state.ProcShotRequests.Add(new ProcShotRequest
+                    {
+                        Origin = origin, Target = spawn.Enemy, Damage = state.CurrentGun.Damage,
+                    });
+                }));
+
+        public static readonly UpgradeDefinition Foresight = new(
+            "Foresight",
+            "See one more enemy upgrade ahead in each path",
+            UpgradeColor.Blue, 2, new TokenCounts(0, 0, 1),
+            () => new Modifier("Upgrade-Foresight")
+                .Register<PlayerStatsAction>((stats, state, stacks) => stats.EnemyLookaheadBonus += stacks));
+
+        public static readonly UpgradeDefinition Taxation = new(
+            "Taxation",
+            "Enemy upgrades cost 1 more of each color they cost",
+            UpgradeColor.Blue, 5, new TokenCounts(0, 0, 2),
+            () => new Modifier("Upgrade-Taxation")
+                .Register<PlayerStatsAction>((stats, state, stacks) => stats.EnemyCostSurcharge += stacks));
+
         public static readonly IReadOnlyList<UpgradeDefinition> All = new[]
         {
-            HeavyRounds, Executioner, RapidFire, SecondWind, SpringLegs, DashBurst
+            HeavyRounds, Executioner, RapidFire, SpringLegs, DashBurst,
+            GiantSlayer, Splinter, Ricochet, Bloodrush, Skyfall, PiercingShards, Shieldbreaker, Relentless,
+            Leech, Vitality, SecondWind, Devour, Thorns,
+            Updraft, Featherweight, SoulHarvest, Ambush, Foresight, Taxation,
         };
     }
 }

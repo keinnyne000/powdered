@@ -40,6 +40,9 @@ namespace Game.Core.Guns
         public float FireRateMultiplier;
         public int ProjectileCount;
         public float SpreadDegrees;
+        // Fired after the ProjectileCount main projectiles, with the wider of SpreadDegrees and ExtraSpreadDegrees
+        public int ExtraProjectiles;
+        public float ExtraSpreadDegrees;
 
         public ShootGameAction(GunDefinition gun, Vector3 origin, Vector3 direction)
         {
@@ -56,14 +59,15 @@ namespace Game.Core.Guns
 
         protected override void Apply(GameState state)
         {
-            for (int i = 0; i < ProjectileCount; i++)
+            float extraSpread = Mathf.Max(SpreadDegrees, ExtraSpreadDegrees);
+            for (int i = 0; i < ProjectileCount + ExtraProjectiles; i++)
             {
                 new ProjectileSpawnAction(new ProjectileSpawnRequest
                 {
                     Team = Team.Player,
                     Prefab = Gun.ProjectilePrefab,
                     Origin = Origin,
-                    Direction = ApplySpread(Direction, SpreadDegrees),
+                    Direction = ApplySpread(Direction, i < ProjectileCount ? SpreadDegrees : extraSpread),
                     Speed = Gun.ProjectileSpeed,
                     Damage = Gun.Damage + BonusDamage,
                     Radius = Gun.ProjectileRadius,
@@ -246,8 +250,14 @@ namespace Game.Core.Guns
 
         protected override List<Modifier> GetModifiers(GameState state) => state.PlayerModifiers;
 
-        protected override void Apply(GameState state) =>
+        protected override void Apply(GameState state)
+        {
+            // Counted after modifiers ran, so they see the hits before this one
+            if (Target is EnemyObject enemy)
+                enemy.PlayerHitCount++;
+
             new EnemyTakeDamageAction(Target, (Damage + BonusDamage) * DamageMultiplier, Point, Source).Trigger(state);
+        }
     }
 
     /// <summary>

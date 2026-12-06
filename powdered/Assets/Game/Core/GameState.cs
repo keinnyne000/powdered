@@ -68,6 +68,10 @@ namespace Game.Core
 
         //GUN VARIABLES
         public float GunCooldown = 0f;
+        /// <summary>
+        /// Time.time until which the Bloodrush upgrade's fire rate bonus is active. Set on kill, cleared by PlayerResetSystem
+        /// </summary>
+        public float KillHasteUntil;
         public GunDefinition CurrentGun;
         public readonly List<Modifier> PlayerModifiers = new();
         // Upgrades shared by every enemy
