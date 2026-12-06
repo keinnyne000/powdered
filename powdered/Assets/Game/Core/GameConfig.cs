@@ -57,11 +57,11 @@ namespace Game.Core
         [Tooltip("How fast the music blends between clear and muffled (blend per second; 4 = 0.25s)")]
         [SerializeField, Min(0.01f)] private float muffleBlendSpeed = 4f;
 
-        [Header("Player Health")]
-        [Tooltip("Seconds without being hit before health starts regenerating")]
-        [SerializeField, Min(0f)] private float healthRegenDelay = 3f;
-        [Tooltip("Health restored per second once regenerating")]
-        [SerializeField, Min(0f)] private float healthRegenPerSecond = 25f;
+        [Header("Damage Flash")]
+        [Tooltip("Seconds for the red edge flash to fade out after the player takes damage")]
+        [SerializeField, Min(0.01f)] private float damageFlashDuration = 0.4f;
+        [Tooltip("Opacity of the red edge flash at the moment of the hit")]
+        [SerializeField, Range(0f, 1f)] private float damageFlashMaxOpacity = 0.6f;
 
         [Header("Movement")]
         [Tooltip("Ground speed reached when holding a direction (m/s)")]
@@ -112,8 +112,8 @@ namespace Game.Core
         public GameObject PlayerPrefab => playerPrefab;
         public GunDefinition StartingGun => startingGun;
         public LevelData LevelData => levelData;
-        public float HealthRegenDelay => healthRegenDelay;
-        public float HealthRegenPerSecond => healthRegenPerSecond;
+        public float DamageFlashDuration => damageFlashDuration;
+        public float DamageFlashMaxOpacity => damageFlashMaxOpacity;
         public float MaxWalkSpeed => maxWalkSpeed;
         public float GroundAcceleration => groundAcceleration;
         public float GroundDeceleration => groundDeceleration;

@@ -1,6 +1,7 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
     <Style src="Hud.uss" />
     <ui:VisualElement name="hud-root" class="hud-root" picking-mode="Ignore">
+        <ui:VisualElement name="damage-flash" class="hud-damage-flash" picking-mode="Ignore" />
         <ui:VisualElement name="enemy-health-bars" class="hud-enemy-bars" picking-mode="Ignore" />
         <ui:VisualElement name="crosshair" class="hud-crosshair" picking-mode="Ignore">
             <ui:VisualElement class="hud-crosshair__bar hud-crosshair__bar--h" picking-mode="Ignore" />

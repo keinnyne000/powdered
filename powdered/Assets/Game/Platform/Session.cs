@@ -54,7 +54,6 @@ namespace Game.Platform
             app.RegisterPausable(new DroneShootSystem(State, config));
             app.RegisterPausable(new ProcShotSystem(State)); // before ProjectileSystem: its shards spawn this tick
             app.RegisterPausable(new ProjectileSystem(State));
-            app.RegisterPausable(new PlayerHealthSystem(State, config));
             app.RegisterPausable(new EnemyRegenSystem(State)); // before EnemyReapSystem: enemies killed this tick aren't healed
             app.RegisterPausable(new EnemyReapSystem(State, config));
             app.RegisterPausable(new EnemyVisualsSystem(State, config));
@@ -65,6 +64,7 @@ namespace Game.Platform
             // Presentation
             var hudRoot = UiDocumentFactory.Create("UI/Hud", app.transform);
             app.Register(new HudPresentationSystem(State, hudRoot));
+            app.Register(new DamageFlashPresentationSystem(State, config, new DamageFlashState(), hudRoot));
             app.Register(new EnemyHealthBarPresentationSystem(State, config, new EnemyHealthBarState(), hudRoot));
             var shopRoot = UiDocumentFactory.Create("UI/UpgradeShop", app.transform);
             var shopTooltip = new ShopTooltipState();

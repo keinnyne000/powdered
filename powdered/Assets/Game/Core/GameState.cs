@@ -28,11 +28,6 @@ namespace Game.Core
         /// </summary>
         public float PermanentMaxHealthBonus;
         public readonly Observable<int> KillCount = new(0);
-        
-        /// <summary>
-        /// seconds since the player last took damage. reset by ProjectileSystem, read by PlayerHealthSystem
-        /// </summary>
-        public float TimeSinceLastHit;
 
         /// <summary>
         /// True for the single tick in which the run resets (player died). Set and cleared by PlayerResetSystem;

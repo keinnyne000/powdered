@@ -360,7 +360,6 @@ namespace Game.Core.Guns
 
         protected override void Apply(GameState state)
         {
-            state.TimeSinceLastHit = 0f;
             float before = state.PlayerHealth.Value;
             float after = Mathf.Max(0f, before - Damage);
             state.PlayerHealth.Value = after;

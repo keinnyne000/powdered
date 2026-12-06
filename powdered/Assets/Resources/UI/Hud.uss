@@ -9,6 +9,20 @@
     padding: 40px;
 }
 
+/* Damage flash: full-screen red edge vignette, drawn under the rest of the HUD.
+   Opacity is driven by DamageFlashPresentationSystem. The texture is white; the tint makes it red. */
+.hud-damage-flash {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    opacity: 0;
+    background-image: url("DamageVignette.png");
+    -unity-background-scale-mode: stretch-to-fill;
+    -unity-background-image-tint-color: rgb(230, 70, 60);
+}
+
 /* Enemy health bars: full-screen layer; bars placed in panel space by EnemyHealthBarPresentationSystem.
    Absolute children ignore .hud-root's padding, so zero insets line up with the panel origin. */
 .hud-enemy-bars {

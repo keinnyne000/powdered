@@ -50,7 +50,6 @@ namespace Game.Core.Systems
         void ResetPlayer()
         {
             // Health is refilled in ResetRun, once max health has been recomputed without upgrades
-            _state.TimeSinceLastHit = 0f;
 
             // CharacterController overwrites transform.position unless it's disabled while we move it
             var cc = _state.playerTransform.GetComponent<CharacterController>();
