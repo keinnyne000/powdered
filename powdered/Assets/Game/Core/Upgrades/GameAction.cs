@@ -196,15 +196,7 @@ namespace Game.Core.Guns
             {
                 case Team.Player:
                     if (Damageable != null)
-                    {
                         new EnemyDamagedAction(Damageable, Damage, Point, Projectile).Trigger(state);
-                        state.ComboHits++;
-                    }
-                    else
-                    {
-                        // Hit a wall or the floor, counts as a miss
-                        state.ComboHits = 0;
-                    }
                     break;
 
                 case Team.Enemy:

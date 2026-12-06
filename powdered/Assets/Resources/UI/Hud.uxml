@@ -6,10 +6,6 @@
                 <ui:Label text="KILLS" class="hud-counter__caption" picking-mode="Ignore" />
                 <ui:Label name="kill-count" text="0" class="hud-counter__value" picking-mode="Ignore" />
             </ui:VisualElement>
-            <ui:VisualElement class="hud-counter" picking-mode="Ignore">
-                <ui:Label text="PARTS" class="hud-counter__caption" picking-mode="Ignore" />
-                <ui:Label name="gun-part-count" text="0" class="hud-counter__value" picking-mode="Ignore" />
-            </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement name="health" class="hud-health" picking-mode="Ignore">
             <ui:Label name="health-label" text="100" class="hud-health__label" picking-mode="Ignore" />

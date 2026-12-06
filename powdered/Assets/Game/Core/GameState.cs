@@ -55,8 +55,6 @@ namespace Game.Core
         public readonly List<Modifier> PlayerModifiers = new();
         // Upgrades shared by every enemy
         public readonly List<Modifier> EnemyModifiers = new();
-        // Hits in a row without missing. Reset on a miss. Used by Combo Power
-        public int ComboHits;
 
         //VIEWMODEL
         /// <summary>
@@ -72,10 +70,8 @@ namespace Game.Core
         /// </summary>
         public Transform ViewmodelMuzzle;
 
-        //GUN PARTS (upgrades)
+        //KILLS
         public int EnemiesKilled;
-        public readonly List<GunPart> GunParts = new();
-        public readonly Observable<int> GunPartCount = new(0);
 
         
         // LEVELS
