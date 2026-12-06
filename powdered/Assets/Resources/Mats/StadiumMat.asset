@@ -83,9 +83,10 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _DotSize: 0.5
     - _EmissionIntensity: 3
     - _Emissive: 0
-    - _StitchSize: 5
+    - _StitchSize: 0.01
     - _UseEmissionColor: 0
     m_Colors:
     - _EmissionColor: {r: 1, g: 1, b: 1, a: 1}
@@ -104,10 +105,10 @@ MonoBehaviour:
   m_Name: StadiumMat
   m_EditorClassIdentifier: Game.Rendering::Game.Rendering.ToonPaletteData
   colors:
-  - {r: 0.4542987, g: 0.6863364, b: 0.7830189, a: 0}
+  - {r: 0.16078432, g: 0.41543153, b: 0.9254902, a: 0}
   - {r: 1, g: 1, b: 0, a: 0}
-  - {r: 0.9056604, g: 0.72723836, b: 0.5596298, a: 0}
-  - {r: 0.41144538, g: 0.42778116, b: 0.4339623, a: 0}
+  - {r: 1, g: 0.6894116, b: 0.514151, a: 0}
+  - {r: 0.8679245, g: 0.5938037, b: 0.53631186, a: 0}
   - {r: 0, g: 1, b: 1, a: 0}
   - {r: 0, g: 0, b: 0, a: 0}
   - {r: 0, g: 0, b: 0, a: 0}
@@ -172,7 +173,7 @@ MonoBehaviour:
   emissionIntensity: 3
   useEmissionColor: 0
   emissionColor: {r: 1, g: 1, b: 1, a: 1}
-  stitchSize: 5
+  stitchSize: 0.01
 --- !u!187 &1990979216271578778
 Texture2DArray:
   m_ObjectHideFlags: 0
@@ -252,7 +253,7 @@ Texture2D:
   m_ColorSpace: 1
   m_PlatformBlob: 
   image data: 256
-  _typelessdata: 000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff74afc8ffffff00ffe7b98fff696d6fff00ffffff000000ff000000ff000000ff
+  _typelessdata: 000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff29b1ecffffff00ffffb083ffdd9789ff00ffffff000000ff000000ff000000ff
   m_StreamData:
     serializedVersion: 2
     offset: 0

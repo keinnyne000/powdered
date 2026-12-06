@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: vfxtest
   m_EditorClassIdentifier: Game.Core::Game.Core.Vfx.VfxDefinition
   mesh: {fileID: 0}
-  material: {fileID: 0}
+  material: {fileID: 2100000, guid: cb8bdaf363f2f144e8485a413eb4780e, type: 2}
   facing: 0
   flipbookGrid: {x: 1, y: 1}
   flipbookMode: 0
