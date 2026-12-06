@@ -9,6 +9,38 @@
     padding: 40px;
 }
 
+/* Crosshair: screen center, a "+" rotated 45deg into an "x" */
+.hud-crosshair {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 30px;
+    height: 30px;
+    margin-left: -15px;
+    margin-top: -15px;
+    rotate: 45deg;
+    opacity: 0.5;
+}
+
+.hud-crosshair__bar {
+    position: absolute;
+    background-color: rgb(255, 255, 255);
+}
+
+.hud-crosshair__bar--h {
+    left: 0;
+    right: 0;
+    top: 12px;
+    height: 6px;
+}
+
+.hud-crosshair__bar--v {
+    top: 0;
+    bottom: 0;
+    left: 12px;
+    width: 6px;
+}
+
 /* Counters: top-right */
 .hud-counters {
     position: absolute;
