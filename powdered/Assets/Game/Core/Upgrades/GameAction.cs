@@ -138,6 +138,7 @@ namespace Game.Core.Guns
                 HitMask = HitMask,
                 ImpactVfx = ImpactVfx,
                 TrailVfx = TrailVfx,
+                Owner = Shooter,
             }).Trigger(state);
         }
     }
@@ -172,8 +173,8 @@ namespace Game.Core.Guns
         public float Damage;
         public float HitForce;
         public VfxDefinition ImpactVfx;
-        // Set false to let the projectile keep flying (pierce)
-        public bool Destroy = true;
+        // False lets the projectile keep flying. Defaults to false only for a damageable hit with Pierce left
+        public bool Destroy;
 
         public ProjectileHitAction(Projectile projectile, RaycastHit hit)
         {
@@ -185,12 +186,16 @@ namespace Game.Core.Guns
             Damage = projectile.Damage;
             HitForce = projectile.HitForce;
             ImpactVfx = projectile.ImpactVfx;
+            Destroy = Damageable == null || projectile.Pierce <= 0;
         }
 
         protected override List<Modifier> GetModifiers(GameState state) => ModifiersFor(Projectile.Team, state);
 
         protected override void Apply(GameState state)
         {
+            if (!Destroy && Damageable != null)
+                Projectile.Pierce--;
+
             if (ImpactVfx != null)
                 state.VfxRequests.Add(new VfxRequest(ImpactVfx, Point, Quaternion.LookRotation(Normal)));
 
@@ -207,7 +212,7 @@ namespace Game.Core.Guns
 
                 case Team.Enemy:
                     if (state.playerTransform != null && Collider.transform.IsChildOf(state.playerTransform))
-                        new EnemyHitPlayerAction(Damage).Trigger(state);
+                        new EnemyHitPlayerAction(Damage, Projectile.Owner).Trigger(state);
                     break;
             }
         }
@@ -225,6 +230,8 @@ namespace Game.Core.Guns
         public float Damage;
         // Flat damage added before DamageMultiplier
         public float BonusDamage;
+        // Proc damage (ricochet, auto-attack, thorns) counts as on-hit but never triggers ricochet
+        public bool IsProc;
         // Additive pool: 1 = normal, +0.2 per "+20% damage". Final damage = (Damage + BonusDamage) * DamageMultiplier
         public float DamageMultiplier = 1f;
 
@@ -234,6 +241,7 @@ namespace Game.Core.Guns
             Damage = damage;
             Point = point;
             Source = source;
+            IsProc = source != null && source.IsProc;
         }
 
         protected override List<Modifier> GetModifiers(GameState state) => state.PlayerModifiers;
@@ -329,8 +337,14 @@ namespace Game.Core.Guns
     public class EnemyHitPlayerAction : GameAction
     {
         public float Damage;
+        // The enemy that landed the hit. Null if unknown
+        public readonly EnemyObject Attacker;
 
-        public EnemyHitPlayerAction(float damage) => Damage = damage;
+        public EnemyHitPlayerAction(float damage, EnemyObject attacker)
+        {
+            Damage = damage;
+            Attacker = attacker;
+        }
 
         protected override List<Modifier> GetModifiers(GameState state) => state.EnemyModifiers;
 
@@ -344,7 +358,28 @@ namespace Game.Core.Guns
             Debug.Log($"Player hit for {Damage}, health: {after}");
             if (before > 0f && after <= 0f)
                 Debug.Log("Player died");   // nothing handles death yet
+
+            new PlayerDamagedAction(Attacker, Damage).Trigger(state);
         }
+    }
+
+    /// <summary>
+    /// The player took damage, after enemy upgrades ran (EnemyHitPlayerAction). Hook only, for player upgrades
+    /// that react to being hit.
+    /// </summary>
+    public class PlayerDamagedAction : GameAction
+    {
+        // The enemy that landed the hit. Null if unknown
+        public readonly EnemyObject Attacker;
+        public readonly float Damage;
+
+        public PlayerDamagedAction(EnemyObject attacker, float damage)
+        {
+            Attacker = attacker;
+            Damage = damage;
+        }
+
+        protected override List<Modifier> GetModifiers(GameState state) => state.PlayerModifiers;
     }
 
     /// <summary>

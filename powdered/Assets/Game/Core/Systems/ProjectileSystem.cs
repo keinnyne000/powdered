@@ -12,6 +12,8 @@ namespace Game.Core.Systems
     public class ProjectileSystem : ISimulationSystem
     {
         readonly GameState _state;
+        // Reused every cast. Hits past the buffer size in one step are dropped
+        readonly RaycastHit[] _hits = new RaycastHit[16];
 
         public ProjectileSystem(GameState state)
         {
@@ -36,17 +38,37 @@ namespace Game.Core.Systems
 
                 float step = p.Speed * dt;
 
-                // Cast along this frame's movement so fast projectiles can't skip through things
-                if (Cast(p, step, out RaycastHit hit))
+                // Cast along this frame's movement so fast projectiles can't skip through things.
+                // Hits are handled nearest first; a piercing projectile can hit several things in one step
+                int count = CastAll(p, step, _hits);
+                System.Array.Sort(_hits, 0, count, HitComparer.Instance);
+                bool destroyed = false;
+                for (int h = 0; h < count; h++)
                 {
+                    RaycastHit hit = _hits[h];
+                    // Colliders the cast starts inside (e.g. the drone that fired it). SphereCast never reported these
+                    if (hit.distance <= 0f && hit.point == Vector3.zero) continue;
+
+                    var target = hit.collider.GetComponentInParent<IDamageable>();
+                    if (target != null && p.HitTargets != null && p.HitTargets.Contains(target)) continue;
+
                     var hitAction = new ProjectileHitAction(p, hit);
                     hitAction.Trigger(_state);
 
                     if (hitAction.Destroy)
                     {
-                        Remove(i);
-                        continue;
+                        destroyed = true;
+                        break;
                     }
+
+                    if (target != null)
+                        (p.HitTargets ??= new System.Collections.Generic.HashSet<IDamageable>()).Add(target);
+                }
+
+                if (destroyed)
+                {
+                    Remove(i);
+                    continue;
                 }
 
                 // Straight line, same direction every frame
@@ -72,13 +94,13 @@ namespace Game.Core.Systems
             _state.ProjectileSpawnRequests.Clear();
         }
 
-        static bool Cast(Projectile p, float distance, out RaycastHit hit)
+        static int CastAll(Projectile p, float distance, RaycastHit[] results)
         {
             if (p.Radius <= 0f)
-                return Physics.Raycast(p.Position, p.Direction, out hit, distance,
+                return Physics.RaycastNonAlloc(p.Position, p.Direction, results, distance,
                     p.HitMask, QueryTriggerInteraction.Ignore);
 
-            return Physics.SphereCast(p.Position, p.Radius, p.Direction, out hit, distance,
+            return Physics.SphereCastNonAlloc(p.Position, p.Radius, p.Direction, results, distance,
                 p.HitMask, QueryTriggerInteraction.Ignore);
         }
 
@@ -89,5 +111,11 @@ namespace Game.Core.Systems
                 Object.Destroy(p.Visual);
             _state.Projectiles.RemoveAt(index);
         }
+    }
+
+    sealed class HitComparer : System.Collections.Generic.IComparer<RaycastHit>
+    {
+        public static readonly HitComparer Instance = new();
+        public int Compare(RaycastHit a, RaycastHit b) => a.distance.CompareTo(b.distance);
     }
 }
