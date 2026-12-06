@@ -138,53 +138,63 @@
     margin-top: 16px;
 }
 
-/* Node */
+/* Node: color/letter icon with cost pips beside it. Name, description and exact costs are in the tooltip */
 .shop-node {
-    width: 220px;
-    margin: 0 8px;
-    padding: 10px 12px;
+    flex-direction: row;
+    align-items: center;
+    margin: 0 6px;
+    padding: 6px;
     background-color: rgb(30, 30, 34);
     border-width: 3px;
-    border-left-width: 8px;
     border-color: rgb(80, 80, 90);
     border-radius: 6px;
-    align-items: flex-start;
-    white-space: normal;
 }
 
-.shop-node--red { border-left-color: rgb(230, 70, 60); }
-.shop-node--green { border-left-color: rgb(80, 200, 100); }
-.shop-node--blue { border-left-color: rgb(70, 140, 240); }
-
-.shop-node__name {
-    font-size: 22px;
+.shop-node__icon {
+    width: 48px;
+    height: 48px;
+    font-size: 26px;
     color: rgb(255, 255, 255);
     -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    background-color: rgb(80, 80, 90);
+    border-radius: 4px;
     padding: 0;
-    margin: 0 0 4px 0;
+    margin: 0;
 }
 
-.shop-node__description {
-    font-size: 16px;
+.shop-node--red .shop-node__icon { background-color: rgb(230, 70, 60); }
+.shop-node--green .shop-node__icon { background-color: rgb(80, 200, 100); }
+.shop-node--blue .shop-node__icon { background-color: rgb(70, 140, 240); }
+
+/* Pips wrap into rows of four, so up to 8 fit beside the icon (also used by enemy cards) */
+.shop-node__pips {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    width: 48px;
+    margin-left: 6px;
+}
+
+.shop-pip {
+    width: 8px;
+    height: 8px;
+    margin: 2px;
+    border-radius: 4px;
+    background-color: rgb(200, 170, 255);
+}
+
+.shop-pip--red { background-color: rgb(230, 70, 60); }
+.shop-pip--green { background-color: rgb(80, 200, 100); }
+.shop-pip--blue { background-color: rgb(70, 140, 240); }
+
+/* Stratum multiplier on player nodes; collapsed pip count on enemy cards */
+.shop-node__mult {
+    font-size: 14px;
     color: rgba(255, 255, 255, 0.8);
-    white-space: normal;
-    padding: 0;
-    margin: 0 0 6px 0;
-}
-
-.shop-node__cost {
-    font-size: 18px;
-    color: rgb(200, 170, 255);
     -unity-font-style: bold;
     padding: 0;
-    margin: 0;
-}
-
-.shop-node__tokens {
-    font-size: 14px;
-    color: rgba(255, 255, 255, 0.6);
-    padding: 0;
-    margin: 0;
+    margin: 0 2px;
 }
 
 /* Purchase states (set by UpgradeShopPresentationSystem.RefreshNodes) */
@@ -205,8 +215,8 @@
     border-bottom-color: rgb(240, 200, 80);
 }
 
-.shop-node--unaffordable .shop-node__cost {
-    color: rgb(230, 70, 60);
+.shop-node--unaffordable .shop-pip {
+    background-color: rgb(230, 70, 60);
 }
 
 .shop-node--locked {
@@ -251,53 +261,42 @@
 .enemy-row__caption-blue { color: rgb(70, 140, 240); }
 
 .enemy-card {
-    width: 200px;
-    height: 92px;
+    flex-direction: row;
+    align-items: center;
     margin-right: 8px;
-    padding: 6px 10px;
+    padding: 6px;
     background-color: rgb(30, 30, 34);
     border-width: 3px;
-    border-left-width: 8px;
     border-color: rgb(80, 80, 90);
     border-radius: 6px;
 }
 
-.enemy-card--left-red { border-left-color: rgb(230, 70, 60); }
-.enemy-card--left-green { border-left-color: rgb(80, 200, 100); }
-.enemy-card--left-blue { border-left-color: rgb(70, 140, 240); }
-.enemy-card--right-red { border-right-color: rgb(230, 70, 60); }
-.enemy-card--right-green { border-right-color: rgb(80, 200, 100); }
-.enemy-card--right-blue { border-right-color: rgb(70, 140, 240); }
-
-.enemy-card--double {
-    border-right-width: 8px;
-}
-
-.enemy-card__name {
-    font-size: 18px;
+.enemy-card__icon {
+    width: 48px;
+    height: 48px;
+    font-size: 26px;
     color: rgb(255, 255, 255);
     -unity-font-style: bold;
-    padding: 0;
-    margin: 0 0 2px 0;
-}
-
-.enemy-card__description {
-    font-size: 13px;
-    color: rgba(255, 255, 255, 0.8);
-    white-space: normal;
-    padding: 0;
-    margin: 0 0 2px 0;
-}
-
-.enemy-card__cost {
-    font-size: 13px;
-    color: rgba(255, 255, 255, 0.6);
+    -unity-text-align: middle-center;
+    background-color: rgb(80, 80, 90);
+    border-radius: 4px;
     padding: 0;
     margin: 0;
 }
 
-/* Acquisition states (set by EnemyUpgradePathsPresentationSystem.RefreshCards).
-   Only top/bottom change so the path colors on the left/right borders stay visible */
+/* Singles fill the icon with their color; doubles fill with the first and edge the right side with the second */
+.enemy-card--left-red .enemy-card__icon { background-color: rgb(230, 70, 60); }
+.enemy-card--left-green .enemy-card__icon { background-color: rgb(80, 200, 100); }
+.enemy-card--left-blue .enemy-card__icon { background-color: rgb(70, 140, 240); }
+.enemy-card--right-red .enemy-card__icon { border-right-color: rgb(230, 70, 60); }
+.enemy-card--right-green .enemy-card__icon { border-right-color: rgb(80, 200, 100); }
+.enemy-card--right-blue .enemy-card__icon { border-right-color: rgb(70, 140, 240); }
+
+.enemy-card--double .enemy-card__icon {
+    border-right-width: 16px;
+}
+
+/* Acquisition states (set by EnemyUpgradePathsPresentationSystem.RefreshCards) */
 .enemy-card--acquired {
     background-color: rgb(60, 20, 20);
     border-top-color: rgb(240, 90, 80);
@@ -319,4 +318,41 @@
     font-size: 24px;
     -unity-font-style: bold;
     letter-spacing: 2px;
+}
+
+/* Hover tooltip (ShopTooltipPresentationSystem positions it; hidden until something is hovered) */
+.shop-tooltip {
+    position: absolute;
+    display: none;
+    max-width: 320px;
+    padding: 10px 12px;
+    background-color: rgb(20, 20, 24);
+    border-width: 2px;
+    border-color: rgb(120, 120, 135);
+    border-radius: 6px;
+}
+
+.shop-tooltip__title {
+    font-size: 22px;
+    color: rgb(255, 255, 255);
+    -unity-font-style: bold;
+    padding: 0;
+    margin: 0 0 4px 0;
+}
+
+.shop-tooltip__body {
+    font-size: 16px;
+    color: rgba(255, 255, 255, 0.8);
+    white-space: normal;
+    padding: 0;
+    margin: 0 0 6px 0;
+}
+
+.shop-tooltip__detail {
+    font-size: 16px;
+    color: rgb(200, 170, 255);
+    -unity-font-style: bold;
+    white-space: normal;
+    padding: 0;
+    margin: 0;
 }

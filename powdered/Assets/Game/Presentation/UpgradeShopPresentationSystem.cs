@@ -22,6 +22,7 @@ namespace Game.Presentation
 
         readonly GameState _state;
         readonly ICommandSink _commands;
+        readonly ShopTooltipState _tooltip;
 
         readonly VisualElement _shopRoot;
         readonly TabView _tabs;
@@ -33,10 +34,11 @@ namespace Game.Presentation
         // Index = node index in GameState.UpgradeTree. Null for the root, which isn't drawn
         readonly List<Button> _nodeButtons = new();
 
-        public UpgradeShopPresentationSystem(GameState state, ICommandSink commands, VisualElement root)
+        public UpgradeShopPresentationSystem(GameState state, ICommandSink commands, ShopTooltipState tooltip, VisualElement root)
         {
             _state = state;
             _commands = commands;
+            _tooltip = tooltip;
 
             _shopRoot = root.Q<VisualElement>("shop-root");
             _tabs = root.Q<TabView>("shop-tabs");
@@ -149,10 +151,30 @@ namespace Game.Presentation
             var button = new Button(() => _commands.Enqueue(new PurchaseUpgradeCommand(index)));
             button.AddToClassList("shop-node");
             button.AddToClassList(ColorClass(upgrade.Color));
-            button.Add(MakeLabel(upgrade.Name, "shop-node__name"));
-            button.Add(MakeLabel(upgrade.Description, "shop-node__description"));
-            button.Add(MakeLabel($"{UpgradeSystem.NodeCost(node)} souls", "shop-node__cost"));
-            button.Add(MakeLabel($"Enemies +{UpgradeSystem.NodeTokens(node)}", "shop-node__tokens"));
+            button.Add(MakeLabel(upgrade.Name.Substring(0, 1), "shop-node__icon"));
+
+            // One pip per base soul; the stratum multiplier is shown separately. Exact cost is in the tooltip
+            var pips = new VisualElement { pickingMode = PickingMode.Ignore };
+            pips.AddToClassList("shop-node__pips");
+            for (int i = 0; i < upgrade.Cost; i++)
+                pips.Add(MakePip());
+            button.Add(pips);
+            int stratum = UpgradeSystem.Stratum(node.Depth);
+            if (stratum > 0)
+                button.Add(MakeLabel($"×{stratum + 1}", "shop-node__mult"));
+
+            string detail = $"{UpgradeSystem.NodeCost(node)} souls\nEnemies +{UpgradeSystem.NodeTokens(node)}";
+            button.RegisterCallback<PointerEnterEvent>(_ =>
+            {
+                _tooltip.Target = button;
+                _tooltip.Title = upgrade.Name;
+                _tooltip.Body = upgrade.Description;
+                _tooltip.Detail = detail;
+            });
+            button.RegisterCallback<PointerLeaveEvent>(_ =>
+            {
+                if (_tooltip.Target == button) _tooltip.Target = null;
+            });
             subtree.Add(button);
             _nodeButtons[index] = button;
 
@@ -202,6 +224,13 @@ namespace Game.Presentation
             var label = new Label(text) { pickingMode = PickingMode.Ignore };
             label.AddToClassList(className);
             return label;
+        }
+
+        static VisualElement MakePip()
+        {
+            var pip = new VisualElement { pickingMode = PickingMode.Ignore };
+            pip.AddToClassList("shop-pip");
+            return pip;
         }
 
         static string ColorClass(UpgradeColor color) => color switch

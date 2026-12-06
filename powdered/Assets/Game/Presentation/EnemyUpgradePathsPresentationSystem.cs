@@ -17,24 +17,29 @@ namespace Game.Presentation
         const string CardPending = "enemy-card--pending";
         const string CardLocked = "enemy-card--locked";
 
+        // Most pips drawn per color before collapsing to one pip + "×n" (Taxation surcharge is unbounded)
+        const int PipCap = 4;
+
         static readonly UpgradeColor[] Colors = { UpgradeColor.Red, UpgradeColor.Green, UpgradeColor.Blue };
 
         readonly GameState _state;
+        readonly ShopTooltipState _tooltip;
         readonly VisualElement _paths;
 
         // (step index, card). A double has two entries, one per row
         readonly List<(int Step, VisualElement Card)> _cards = new();
         readonly List<int> _projected = new();
 
-        public EnemyUpgradePathsPresentationSystem(GameState state, VisualElement root)
+        public EnemyUpgradePathsPresentationSystem(GameState state, ShopTooltipState tooltip, VisualElement root)
         {
             _state = state;
+            _tooltip = tooltip;
             _paths = root.Q<VisualElement>("enemy-paths");
 
             _state.UpgradeShopOpen.Subscribe(OnShopOpenChanged);
             _state.EnemyUpgradeStepCount.Subscribe(OnStepCountChanged);
             _state.EnemyTokens.Subscribe(OnTokensChanged);
-            // A purchase can change costs (Stats.EnemyCostSurcharge), which are baked into the card labels
+            // A purchase can change costs (Stats.EnemyCostSurcharge), which are baked into the card pips
             _state.OwnedUpgradeCount.Subscribe(OnStepCountChanged);
         }
 
@@ -106,9 +111,40 @@ namespace Game.Presentation
             }
             if (upgrade.PathCount > 1) card.AddToClassList("enemy-card--double");
 
-            card.Add(MakeLabel(upgrade.Name, "enemy-card__name"));
-            card.Add(MakeLabel(upgrade.Description, "enemy-card__description"));
-            card.Add(MakeLabel($"Cost {EnemyUpgradeSystem.EffectiveCost(upgrade, _state)}", "enemy-card__cost"));
+            card.Add(MakeLabel(upgrade.Name.Substring(0, 1), "enemy-card__icon"));
+
+            // One pip per token of effective cost, colored by token; past PipCap a color collapses to one pip + "×n"
+            var cost = EnemyUpgradeSystem.EffectiveCost(upgrade, _state);
+            var pips = new VisualElement { pickingMode = PickingMode.Ignore };
+            pips.AddToClassList("shop-node__pips");
+            foreach (var color in Colors)
+            {
+                int n = cost.Get(color);
+                if (n <= PipCap)
+                {
+                    for (int i = 0; i < n; i++)
+                        pips.Add(MakePip(color));
+                }
+                else
+                {
+                    pips.Add(MakePip(color));
+                    pips.Add(MakeLabel($"×{n}", "shop-node__mult"));
+                }
+            }
+            card.Add(pips);
+
+            string detail = $"Cost {cost}";
+            card.RegisterCallback<PointerEnterEvent>(_ =>
+            {
+                _tooltip.Target = card;
+                _tooltip.Title = upgrade.Name;
+                _tooltip.Body = upgrade.Description;
+                _tooltip.Detail = detail;
+            });
+            card.RegisterCallback<PointerLeaveEvent>(_ =>
+            {
+                if (_tooltip.Target == card) _tooltip.Target = null;
+            });
             return card;
         }
 
@@ -135,6 +171,14 @@ namespace Game.Presentation
             var label = new Label(text) { pickingMode = PickingMode.Ignore };
             label.AddToClassList(className);
             return label;
+        }
+
+        static VisualElement MakePip(UpgradeColor color)
+        {
+            var pip = new VisualElement { pickingMode = PickingMode.Ignore };
+            pip.AddToClassList("shop-pip");
+            pip.AddToClassList(ColorClass("shop-pip-", color)); // shop-pip--red etc
+            return pip;
         }
 
         static string ColorClass(string prefix, UpgradeColor color) => color switch

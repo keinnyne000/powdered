@@ -27,5 +27,10 @@
             </ui:Tab>
         </ui:TabView>
         <ui:Button name="shop-continue" text="CONTINUE  (TAB / ENTER)" class="shop-continue" />
+        <ui:VisualElement name="shop-tooltip" class="shop-tooltip" picking-mode="Ignore">
+            <ui:Label name="shop-tooltip-title" class="shop-tooltip__title" picking-mode="Ignore" />
+            <ui:Label name="shop-tooltip-body" class="shop-tooltip__body" picking-mode="Ignore" />
+            <ui:Label name="shop-tooltip-detail" class="shop-tooltip__detail" picking-mode="Ignore" />
+        </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

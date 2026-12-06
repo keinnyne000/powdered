@@ -66,8 +66,10 @@ namespace Game.Platform
             app.Register(new HudPresentationSystem(State, hudRoot));
             app.Register(new EnemyHealthBarPresentationSystem(State, config, new EnemyHealthBarState(), hudRoot));
             var shopRoot = UiDocumentFactory.Create("UI/UpgradeShop", app.transform);
-            app.Register(new UpgradeShopPresentationSystem(State, commands, shopRoot));
-            app.Register(new EnemyUpgradePathsPresentationSystem(State, shopRoot));
+            var shopTooltip = new ShopTooltipState();
+            app.Register(new UpgradeShopPresentationSystem(State, commands, shopTooltip, shopRoot));
+            app.Register(new EnemyUpgradePathsPresentationSystem(State, shopTooltip, shopRoot));
+            app.Register(new ShopTooltipPresentationSystem(State, shopTooltip, shopRoot));
             var pauseRoot = UiDocumentFactory.Create("UI/PauseMenu", app.transform);
             app.Register(new PauseMenuPresentationSystem(State, commands, pauseRoot));
             app.Register(new VfxSystem(State, new VfxState()));
