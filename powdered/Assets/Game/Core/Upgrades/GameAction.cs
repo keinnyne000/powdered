@@ -451,10 +451,11 @@ namespace Game.Core.Guns
         public readonly UpgradeDefinition Upgrade;
         public TokenCounts Tokens;
 
-        public UpgradePurchasedAction(UpgradeDefinition upgrade)
+        // tokens: the bought node's scaled grant (UpgradeSystem.NodeTokens), not the upgrade's base Tokens
+        public UpgradePurchasedAction(UpgradeDefinition upgrade, TokenCounts tokens)
         {
             Upgrade = upgrade;
-            Tokens = upgrade.Tokens;
+            Tokens = tokens;
         }
 
         protected override List<Modifier> GetModifiers(GameState state) => state.PlayerModifiers;

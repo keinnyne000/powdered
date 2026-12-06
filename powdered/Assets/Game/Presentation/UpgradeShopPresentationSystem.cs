@@ -113,11 +113,20 @@ namespace Game.Presentation
                 _nodeButtons.Add(null);
             if (tree.Count == 0) return;
 
-            // One column per root branch
+            // One column per root branch: the first stratum's subtree, then each later stratum's gate subtree under it.
+            // Gates are listed by no node, and come in depth order because the tree is built breadth-first
             foreach (int child in tree[0].Children)
             {
-                var column = BuildNode(child);
+                var column = new VisualElement();
                 column.AddToClassList("shop-column");
+                column.Add(BuildNode(child));
+                for (int i = 0; i < tree.Count; i++)
+                {
+                    if (!UpgradeSystem.IsGate(tree[i]) || tree[i].Branch != tree[child].Branch) continue;
+                    var stratum = BuildNode(i);
+                    stratum.AddToClassList("shop-stratum");
+                    column.Add(stratum);
+                }
                 _tree.Add(column);
             }
         }
@@ -138,8 +147,8 @@ namespace Game.Presentation
             button.AddToClassList(ColorClass(upgrade.Color));
             button.Add(MakeLabel(upgrade.Name, "shop-node__name"));
             button.Add(MakeLabel(upgrade.Description, "shop-node__description"));
-            button.Add(MakeLabel($"{upgrade.Cost} souls", "shop-node__cost"));
-            button.Add(MakeLabel($"Enemies +{upgrade.Tokens}", "shop-node__tokens"));
+            button.Add(MakeLabel($"{UpgradeSystem.NodeCost(node)} souls", "shop-node__cost"));
+            button.Add(MakeLabel($"Enemies +{UpgradeSystem.NodeTokens(node)}", "shop-node__tokens"));
             subtree.Add(button);
             _nodeButtons[index] = button;
 

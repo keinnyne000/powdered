@@ -10,7 +10,7 @@ namespace Game.Core.Guns
     {
         // Null on the root
         public UpgradeDefinition Upgrade;
-        // Index of the parent node. -1 on the root
+        // Index of the parent node. -1 on the root and on stratum gates (see UpgradeSystem.IsGate)
         public int Parent;
         // Root = 0
         public int Depth;

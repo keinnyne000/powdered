@@ -74,7 +74,8 @@ MonoBehaviour:
   enemyHealthBarHeightOffset: 1.5
   upgradeConfig:
     soulsPerKill: 1
-    maxDepth: 3
+    strataCount: 10
+    maxWidthPerDepth: 3
     minChildren: 1
     maxChildren: 2
     costDepthBias: 2

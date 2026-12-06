@@ -71,6 +71,12 @@
 
 .shop-column {
     margin: 0 24px;
+    align-items: center;
+}
+
+/* A later stratum's subtree, under the one above it in the column */
+.shop-stratum {
+    margin-top: 32px;
 }
 
 .shop-subtree {

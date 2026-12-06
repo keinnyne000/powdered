@@ -32,6 +32,9 @@ namespace Game.Core.Guns
         public static TokenCounts operator -(TokenCounts a, TokenCounts b) =>
             new(a.Red - b.Red, a.Green - b.Green, a.Blue - b.Blue);
 
+        public static TokenCounts operator *(TokenCounts a, int k) =>
+            new(a.Red * k, a.Green * k, a.Blue * k);
+
         /// <summary>
         /// True if there are at least as many tokens of every color as cost asks for
         /// </summary>
@@ -59,9 +62,9 @@ namespace Game.Core.Guns
         public readonly string Name;
         public readonly string Description;
         public readonly UpgradeColor Color;
-        // Souls needed to buy it
+        // Base souls needed to buy it. Scaled by the node's stratum: see UpgradeSystem.NodeCost
         public readonly int Cost;
-        // Tokens the enemies get when the player buys it
+        // Base tokens the enemies get when the player buys it. Scaled by the node's stratum: see UpgradeSystem.NodeTokens
         public readonly TokenCounts Tokens;
         private readonly Func<Modifier> _createModifier;
 
