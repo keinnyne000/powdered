@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Game.Core.Enemies;
 using Game.Core.Guns;
+using Game.Core.Projectiles;
 using UnityEngine;
 using UnityEngine.Serialization;
 using Object = UnityEngine.Object;
@@ -70,7 +71,8 @@ namespace Game.Core.Systems
                 {
                     _state.WaveActive = false;
                     _state.WaveIntermissionTimer = 0f;
-                    new WaveEndedAction(_state.CurrentWave.Value).Trigger(_state);
+                    new WaveEndedAction(_state.CurrentWave.Value, Team.Player).Trigger(_state);
+                    new WaveEndedAction(_state.CurrentWave.Value, Team.Enemy).Trigger(_state);
                     // Pauses the simulation (this system included) until the player closes the shop
                     _state.UpgradeShopOpen.Value = true;
                 }
@@ -86,7 +88,8 @@ namespace Game.Core.Systems
             {
                 _state.WaveActive = true;
                 _state.CurrentWave.Value++;
-                new WaveStartedAction(_state.CurrentWave.Value).Trigger(_state);
+                new WaveStartedAction(_state.CurrentWave.Value, Team.Player).Trigger(_state);
+                new WaveStartedAction(_state.CurrentWave.Value, Team.Enemy).Trigger(_state);
             }
         }
 
@@ -204,7 +207,12 @@ namespace Game.Core.Systems
                 Object.Destroy(enemy);
                 return;
             }
-            enemy.transform.position = position;
+            // Player modifiers first, then enemy modifiers; position edits carry through to the enemy instance
+            var playerSpawn = new EnemySpawnedAction(enemy, position, Team.Player);
+            playerSpawn.Trigger(_state);
+            var enemySpawn = new EnemySpawnedAction(enemy, playerSpawn.Position, Team.Enemy);
+            enemySpawn.Trigger(_state);
+            enemy.transform.position = enemySpawn.Position;
             
             // Give it the dead enemies list so it can notify when it dies
             enemy.DeadEnemies = _state.DeadEnemies;

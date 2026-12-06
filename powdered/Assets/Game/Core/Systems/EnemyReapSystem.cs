@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using Game.Core.Guns;
+using Game.Core.Projectiles;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -24,7 +25,8 @@ namespace Game.Core.Systems
             while (_state.DeadEnemies.Count > 0)
             {
                 var enemy = _state.DeadEnemies.Pop();
-                new EnemyKilledAction(enemy).Trigger(_state);
+                new EnemyKilledAction(enemy, Team.Player).Trigger(_state);
+                new EnemyKilledAction(enemy, Team.Enemy).Trigger(_state);
                 new SoulsGainedAction(_soulsPerKill).Trigger(_state);
                 _state.Enemies[enemy.type].Remove(enemy);
                 // Visuals are children of the enemy, so they get destroyed with it below.

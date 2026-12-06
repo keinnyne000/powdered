@@ -228,24 +228,74 @@ namespace Game.Core.Guns
 
         protected override List<Modifier> GetModifiers(GameState state) => state.PlayerModifiers;
 
+        protected override void Apply(GameState state) =>
+            new EnemyTakeDamageAction(Target, Damage, Point, Source).Trigger(state);
+    }
+
+    /// <summary>
+    /// Something taking damage from the player, after player upgrades ran (EnemyDamagedAction).
+    /// Enemy upgrades can change the damage (armor, resistances) or react to it.
+    /// </summary>
+    public class EnemyTakeDamageAction : GameAction
+    {
+        public readonly IDamageable Target;
+        public readonly Vector3 Point;
+        // The projectile that caused this. Null if the damage came from something else
+        public readonly Projectile Source;
+        public float Damage;
+
+        public EnemyTakeDamageAction(IDamageable target, float damage, Vector3 point, Projectile source)
+        {
+            Target = target;
+            Damage = damage;
+            Point = point;
+            Source = source;
+        }
+
+        protected override List<Modifier> GetModifiers(GameState state) => state.EnemyModifiers;
+
         protected override void Apply(GameState state) => Target.TakeDamage(Damage);
     }
 
     /// <summary>
-    /// An enemy dying. Triggered by EnemyReapSystem just before the enemy is destroyed. Hook only, no effect.
+    /// An enemy dying. Triggered by EnemyReapSystem just before the enemy is destroyed, once per team. Hook only, no effect.
     /// </summary>
     public class EnemyKilledAction : GameAction
     {
         public readonly EnemyObject Enemy;
         public readonly Vector3 Position;
+        // Which modifier list this instance runs
+        public readonly Team Team;
 
-        public EnemyKilledAction(EnemyObject enemy)
+        public EnemyKilledAction(EnemyObject enemy, Team team)
         {
             Enemy = enemy;
             Position = enemy.transform.position;
+            Team = team;
         }
 
-        protected override List<Modifier> GetModifiers(GameState state) => state.PlayerModifiers;
+        protected override List<Modifier> GetModifiers(GameState state) => ModifiersFor(Team, state);
+    }
+
+    /// <summary>
+    /// An enemy spawning, before it is placed. Triggered by EnemySpawnSystem once per team (player, then enemy).
+    /// Upgrades can change Position; the enemy-team instance's Position is the one used.
+    /// </summary>
+    public class EnemySpawnedAction : GameAction
+    {
+        public readonly EnemyObject Enemy;
+        public Vector3 Position;
+        // Which modifier list this instance runs
+        public readonly Team Team;
+
+        public EnemySpawnedAction(EnemyObject enemy, Vector3 position, Team team)
+        {
+            Enemy = enemy;
+            Position = position;
+            Team = team;
+        }
+
+        protected override List<Modifier> GetModifiers(GameState state) => ModifiersFor(Team, state);
     }
 
     /// <summary>
@@ -326,31 +376,41 @@ namespace Game.Core.Guns
     }
 
     /// <summary>
-    /// A wave's enemies have spawned. Triggered by EnemySpawnSystem. Hook only, no effect.
-    /// (!) Runs player modifiers only
+    /// A wave's enemies have spawned. Triggered by EnemySpawnSystem once per team. Hook only, no effect.
     /// </summary>
     public class WaveStartedAction : GameAction
     {
         // 1-based
         public readonly int WaveNumber;
+        // Which modifier list this instance runs
+        public readonly Team Team;
 
-        public WaveStartedAction(int waveNumber) => WaveNumber = waveNumber;
+        public WaveStartedAction(int waveNumber, Team team)
+        {
+            WaveNumber = waveNumber;
+            Team = team;
+        }
 
-        protected override List<Modifier> GetModifiers(GameState state) => state.PlayerModifiers;
+        protected override List<Modifier> GetModifiers(GameState state) => ModifiersFor(Team, state);
     }
 
     /// <summary>
-    /// A wave was cleared; the intermission begins. Triggered by EnemySpawnSystem. Hook only, no effect.
-    /// (!) Runs player modifiers only
+    /// A wave was cleared; the intermission begins. Triggered by EnemySpawnSystem once per team. Hook only, no effect.
     /// </summary>
     public class WaveEndedAction : GameAction
     {
         // 1-based
         public readonly int WaveNumber;
+        // Which modifier list this instance runs
+        public readonly Team Team;
 
-        public WaveEndedAction(int waveNumber) => WaveNumber = waveNumber;
+        public WaveEndedAction(int waveNumber, Team team)
+        {
+            WaveNumber = waveNumber;
+            Team = team;
+        }
 
-        protected override List<Modifier> GetModifiers(GameState state) => state.PlayerModifiers;
+        protected override List<Modifier> GetModifiers(GameState state) => ModifiersFor(Team, state);
     }
 
     /// <summary>
