@@ -21,6 +21,10 @@ namespace Game.Core.Systems
         [SerializeField, Min(0)] public int minChildren = 1;
         [Tooltip("Most children a non-root node gets (above max depth)")]
         [SerializeField, Min(0)] public int maxChildren = 2;
+
+        [Tooltip("How strongly cheap upgrades are favored near the top of a branch and expensive ones near the " +
+                 "bottom. 0 = uniform")]
+        [SerializeField, Min(0f)] public float costDepthBias = 2f;
     }
 
     public enum PurchaseResult
@@ -102,7 +106,8 @@ namespace Game.Core.Systems
 
         /// <summary>
         /// Builds the tree: an owned root with RootBranches children, then each node above maxDepth gets
-        /// minChildren..maxChildren children. Upgrades are drawn at random (with repeats) from UpgradeRegistry.All.
+        /// minChildren..maxChildren children. Each branch only holds upgrades of one color (branch index = UpgradeColor).
+        /// Upgrades are drawn at random (with repeats) from UpgradeRegistry.All, weighted by PickUpgrade.
         /// </summary>
         void GenerateTree(UpgradeConfig cfg)
         {
@@ -133,16 +138,67 @@ namespace Game.Core.Systems
         void AddChild(int parentIndex, int branch)
         {
             var tree = _state.UpgradeTree;
-            var all = UpgradeRegistry.All;
+            int depth = tree[parentIndex].Depth + 1;
+            // Relies on RootBranches matching the number of UpgradeColor values
+            var color = (UpgradeColor)branch;
+            var upgrade = PickUpgrade(color, depth, _cfg);
+            if (upgrade == null)
+            {
+                Debug.LogError($"UpgradeRegistry has no {color} upgrades; branch {branch} is left empty");
+                return;
+            }
+
             tree.Add(new UpgradeNode
             {
-                Upgrade = all[Random.Range(0, all.Count)],
+                Upgrade = upgrade,
                 Parent = parentIndex,
-                Depth = tree[parentIndex].Depth + 1,
+                Depth = depth,
                 Branch = branch,
                 Owned = false,
             });
             tree[parentIndex].Children.Add(tree.Count - 1);
+        }
+
+        /// <summary>
+        /// Weighted random upgrade of the given color. Each upgrade's weight is 1 + costDepthBias * lean, where lean
+        /// goes from "how cheap it is" at depth 1 to "how expensive it is" at maxDepth (both 0..1 within the color).
+        /// Null if the color has no upgrades.
+        /// </summary>
+        static UpgradeDefinition PickUpgrade(UpgradeColor color, int depth, UpgradeConfig cfg)
+        {
+            var all = UpgradeRegistry.All;
+            int minCost = int.MaxValue, maxCost = int.MinValue;
+            foreach (var u in all)
+            {
+                if (u.Color != color) continue;
+                minCost = Mathf.Min(minCost, u.Cost);
+                maxCost = Mathf.Max(maxCost, u.Cost);
+            }
+            if (minCost > maxCost) return null;
+
+            // 0 at the top of the branch, 1 at the bottom
+            float depthT = cfg.maxDepth > 1 ? (depth - 1) / (float)(cfg.maxDepth - 1) : 0f;
+
+            float Weight(UpgradeDefinition u)
+            {
+                float costT = maxCost > minCost ? (u.Cost - minCost) / (float)(maxCost - minCost) : 0.5f;
+                return 1f + cfg.costDepthBias * Mathf.Lerp(1f - costT, costT, depthT);
+            }
+
+            float total = 0f;
+            foreach (var u in all)
+                if (u.Color == color) total += Weight(u);
+
+            float roll = Random.value * total;
+            UpgradeDefinition last = null;
+            foreach (var u in all)
+            {
+                if (u.Color != color) continue;
+                last = u;
+                roll -= Weight(u);
+                if (roll < 0f) return u;
+            }
+            return last; // float rounding
         }
     }
 }
