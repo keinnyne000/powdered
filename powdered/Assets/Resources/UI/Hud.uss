@@ -36,6 +36,15 @@
     background-color: rgb(230, 70, 60);
 }
 
+.hud-enemy-bar__shield {
+    position: absolute;
+    left: 0;
+    top: 0;
+    height: 100%;
+    width: 0;
+    background-color: rgb(110, 190, 255);
+}
+
 /* Crosshair: screen center, a "+" rotated 45deg into an "x" */
 .hud-crosshair {
     position: absolute;

@@ -95,6 +95,21 @@ namespace Game.Core.Guns
             () => new Modifier("Enemy-HardenedPlating")
                 .Register<EnemyTakeDamageAction>((hit, state) => hit.Damage *= 0.8f));
 
+        // Shield granted per Barrier, as a fraction of max health
+        public const float BarrierShieldFraction = 0.25f;
+
+        public static readonly EnemyUpgradeDefinition Barrier = new(
+            "Barrier",
+            "Enemies spawn with a shield worth 25% of their max health",
+            new TokenCounts(0, 1, 0),
+            () => new Modifier("Enemy-Barrier")
+                .Register<EnemySpawnedAction>((spawn, state) =>
+                {
+                    var enemy = spawn.Enemy;
+                    enemy.maxShield += BarrierShieldFraction * enemy.maxHealth;
+                    enemy.shieldHealth = enemy.maxShield;
+                }));
+
         // BLUE
         public static readonly EnemyUpgradeDefinition SwiftRounds = new(
             "Swift Rounds",
@@ -121,7 +136,7 @@ namespace Game.Core.Guns
 
         public static readonly IReadOnlyList<EnemyUpgradeDefinition> All = new[]
         {
-            Frenzy, HotShots, HardenedPlating, SwiftRounds, Overcharge, Bulwark
+            Frenzy, HotShots, HardenedPlating, Barrier, SwiftRounds, Overcharge, Bulwark
         };
     }
 }

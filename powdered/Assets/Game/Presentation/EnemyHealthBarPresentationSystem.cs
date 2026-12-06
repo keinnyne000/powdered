@@ -15,6 +15,7 @@ namespace Game.Presentation
     {
         const string BarClass = "hud-enemy-bar";
         const string FillClass = "hud-enemy-bar__fill";
+        const string ShieldClass = "hud-enemy-bar__shield";
 
         readonly GameState _state;
         readonly GameConfig _config;
@@ -51,7 +52,7 @@ namespace Game.Presentation
                     Vector3 worldPos = enemy.transform.position + offset;
                     Vector3 toEnemy = worldPos - camPos;
 
-                    bool show = enemy.currentHealth < enemy.maxHealth
+                    bool show = (enemy.currentHealth < enemy.maxHealth || enemy.shieldHealth < enemy.maxShield)
                                 && toEnemy.sqrMagnitude <= maxDistSqr
                                 && Vector3.Dot(camForward, toEnemy) > 0f;
                     if (!show)
@@ -65,6 +66,8 @@ namespace Game.Presentation
                     bar.style.left = panelPos.x;
                     bar.style.top = panelPos.y;
                     bar[0].style.width = Length.Percent(Mathf.Clamp01(enemy.currentHealth / enemy.maxHealth) * 100f);
+                    float shield = enemy.maxShield > 0f ? Mathf.Clamp01(enemy.shieldHealth / enemy.maxShield) : 0f;
+                    bar[1].style.width = Length.Percent(shield * 100f);
                 }
             }
 
@@ -95,6 +98,10 @@ namespace Game.Presentation
                 var fill = new VisualElement { pickingMode = PickingMode.Ignore };
                 fill.AddToClassList(FillClass);
                 bar.Add(fill);
+                // Drawn over the health fill; shrinks to reveal health as the shield breaks
+                var shield = new VisualElement { pickingMode = PickingMode.Ignore };
+                shield.AddToClassList(ShieldClass);
+                bar.Add(shield);
                 _container.Add(bar);
             }
 

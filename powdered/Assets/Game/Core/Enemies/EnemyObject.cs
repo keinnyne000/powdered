@@ -19,6 +19,9 @@ namespace Game.Core.Enemies
     {
         [HideInInspector] public float currentHealth = -1;
         [HideInInspector] public float maxHealth = -1;
+        // Absorbs damage before health. Never regenerates. 0 = no shield
+        [HideInInspector] public float shieldHealth = 0;
+        [HideInInspector] public float maxShield = 0;
         [HideInInspector] public EnemyType type;
         [HideInInspector] public HashSet<EnemyObject> DeadEnemies = null;
         public event Action<EnemyObject> OnTakeDamage;
@@ -26,7 +29,9 @@ namespace Game.Core.Enemies
         public void TakeDamage(float amount)
         {
             OnTakeDamage?.Invoke(this);
-            currentHealth -= amount;
+            float absorbed = Mathf.Min(shieldHealth, amount);
+            shieldHealth -= absorbed;
+            currentHealth -= amount - absorbed;
             if (currentHealth <= 0)
             {
                 DeadEnemies.Add(this);
