@@ -128,6 +128,12 @@ MonoBehaviour:
   useEmissionColor: 0
   emissionColor: {r: 1, g: 1, b: 1, a: 1}
   stitchSize: 1
+  detailTextures:
+  - {fileID: 0}
+  detailFrequency: 0.3
+  detailScale: 1
+  detailColor: {r: 0, g: 0, b: 0, a: 0.5}
+  detailSeed: 0
 --- !u!21 &8115243226749304883
 Material:
   serializedVersion: 8

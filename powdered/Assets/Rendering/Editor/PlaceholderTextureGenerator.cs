@@ -15,6 +15,11 @@ namespace Game.Rendering.Editor
         private const string Folder = "Assets/Rendering/Textures";
         private const string HandDrawnPath = Folder + "/HandDrawn_Placeholder.png";
         private const string StitchPath = Folder + "/Stitch_Placeholder.png";
+        // Detail decal masks for ToonPaletteData.detailTextures: shared size/format/mips, readable, black borders.
+        private const string PebblePath = Folder + "/Detail_Pebble_Placeholder.png";
+        private const string CrackPath = Folder + "/Detail_Crack_Placeholder.png";
+        private const string CirclePath = Folder + "/Detail_Circle_Placeholder.png";
+        private const int DetailSize = 128;
 
         [MenuItem("Tools/Toon/Generate Placeholder Textures")]
         public static void Generate()
@@ -23,9 +28,14 @@ namespace Game.Rendering.Editor
 
             WritePng(HandDrawnPath, MakeHandDrawn(256));
             WritePng(StitchPath, MakeStitch(128, 32));
+            WritePng(PebblePath, MakePebbles(DetailSize));
+            WritePng(CrackPath, MakeCrack(DetailSize));
+            WritePng(CirclePath, MakeCircle(DetailSize));
 
             ConfigureImporter(HandDrawnPath, sRGB: false, FilterMode.Bilinear, TextureWrapMode.Repeat, mips: false);
             ConfigureImporter(StitchPath, sRGB: false, FilterMode.Trilinear, TextureWrapMode.Repeat, mips: true);
+            foreach (string path in new[] { PebblePath, CrackPath, CirclePath })
+                ConfigureImporter(path, sRGB: false, FilterMode.Trilinear, TextureWrapMode.Clamp, mips: true, readable: true, singleChannel: true);
 
             AssignToFeatures(
                 AssetDatabase.LoadAssetAtPath<Texture2D>(HandDrawnPath),
@@ -99,6 +109,105 @@ namespace Game.Rendering.Editor
             return tex;
         }
 
+        // A few lumpy filled blobs clustered around the centre. R = mask.
+        private static Texture2D MakePebbles(int size)
+        {
+            var rng = new System.Random(4321);
+            float R() => (float)rng.NextDouble();
+            int count = 4 + rng.Next(3);
+            var centers = new Vector2[count];
+            var radii = new float[count];
+            var seeds = new int[count];
+            for (int i = 0; i < count; i++)
+            {
+                radii[i] = size * Mathf.Lerp(0.07f, 0.14f, R());
+                // Keep blob + wobble inside the 4px margin.
+                float maxOffset = size * 0.5f - 4f - radii[i] * 1.25f;
+                float ang = R() * Mathf.PI * 2f, dist = Mathf.Sqrt(R()) * maxOffset;
+                centers[i] = new Vector2(size * 0.5f, size * 0.5f) + new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * dist;
+                seeds[i] = rng.Next(1000);
+            }
+
+            return Fill(size, p =>
+            {
+                float m = 0f;
+                for (int i = 0; i < count; i++)
+                {
+                    Vector2 d = p - centers[i];
+                    float a = Mathf.Atan2(d.y, d.x) / (Mathf.PI * 2f) + 0.5f;
+                    float wobble = Mathf.Lerp(0.8f, 1.2f, TileNoise(a, 0f, 6, 1, seeds[i]));
+                    m = Mathf.Max(m, Mathf.Clamp01(radii[i] * wobble - d.magnitude + 0.5f));
+                }
+                return m;
+            });
+        }
+
+        // Jagged random-walk crack from near the centre with a few tapering branches. R = mask.
+        private static Texture2D MakeCrack(int size)
+        {
+            var rng = new System.Random(8765);
+            float R() => (float)rng.NextDouble();
+            var segments = new System.Collections.Generic.List<(Vector2 a, Vector2 b, float halfWidth)>();
+            float lo = 8f, hi = size - 8f; // max half-width ~3px -> >= 4px black margin
+
+            void Walk(Vector2 start, float dir, int steps, float step, float width, int branches)
+            {
+                Vector2 p = start;
+                for (int s = 0; s < steps; s++)
+                {
+                    dir += (R() - 0.5f) * 1.2f;
+                    Vector2 next = p + new Vector2(Mathf.Cos(dir), Mathf.Sin(dir)) * step * Mathf.Lerp(0.6f, 1.2f, R());
+                    if (next.x < lo || next.x > hi || next.y < lo || next.y > hi) break;
+                    float w = width * (1f - s / (float)steps) + 0.4f;
+                    segments.Add((p, next, w));
+                    if (branches > 0 && s > 0 && R() < 0.3f)
+                    {
+                        branches--;
+                        Walk(next, dir + (R() < 0.5f ? -1f : 1f) * Mathf.Lerp(0.5f, 1.1f, R()), steps / 2, step * 0.8f, w * 0.7f, 0);
+                    }
+                    p = next;
+                }
+            }
+
+            Vector2 c = new Vector2(size * 0.5f, size * 0.5f) + new Vector2(R() - 0.5f, R() - 0.5f) * size * 0.1f;
+            float baseDir = R() * Mathf.PI * 2f;
+            // Two arms in roughly opposite directions so the crack runs through the centre.
+            Walk(c, baseDir, 9, size * 0.06f, 2.2f, 2);
+            Walk(c, baseDir + Mathf.PI, 7, size * 0.06f, 2.2f, 1);
+
+            return Fill(size, p =>
+            {
+                float m = 0f;
+                foreach (var (a, b, hw) in segments)
+                    m = Mathf.Max(m, Mathf.Clamp01(hw - SegmentDistance(p, a, b) + 0.5f));
+                return m;
+            });
+        }
+
+        // Anti-aliased ring. R = mask.
+        private static Texture2D MakeCircle(int size)
+        {
+            Vector2 c = new Vector2(size * 0.5f, size * 0.5f);
+            float radius = size * 0.35f, halfThickness = 3f;
+            return Fill(size, p => Mathf.Clamp01(halfThickness - Mathf.Abs((p - c).magnitude - radius) + 0.5f));
+        }
+
+        // Evaluates mask(pixel centre) into a linear, mipmapped RGBA32 texture (R=G=B=mask, A=1).
+        private static Texture2D Fill(int size, System.Func<Vector2, float> mask)
+        {
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, true, true);
+            var pixels = new Color[size * size];
+            for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                {
+                    float m = mask(new Vector2(x + 0.5f, y + 0.5f));
+                    pixels[y * size + x] = new Color(m, m, m, 1f);
+                }
+            tex.SetPixels(pixels);
+            tex.Apply();
+            return tex;
+        }
+
         private static float SegmentDistance(Vector2 p, Vector2 a, Vector2 b)
         {
             Vector2 ab = b - a;
@@ -137,10 +246,12 @@ namespace Game.Rendering.Editor
             AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
         }
 
-        private static void ConfigureImporter(string path, bool sRGB, FilterMode filter, TextureWrapMode wrap, bool mips)
+        // singleChannel imports R only as R8. Default + no alpha + uncompressed gives RGB24, which a
+        // Texture2DArray can't be created with (R8G8B8_UNorm isn't sampleable on D3D).
+        private static void ConfigureImporter(string path, bool sRGB, FilterMode filter, TextureWrapMode wrap, bool mips, bool readable = false, bool singleChannel = false)
         {
             var importer = (TextureImporter)AssetImporter.GetAtPath(path);
-            importer.textureType = TextureImporterType.Default;
+            importer.textureType = singleChannel ? TextureImporterType.SingleChannel : TextureImporterType.Default;
             importer.sRGBTexture = sRGB;
             importer.filterMode = filter;
             importer.wrapMode = wrap;
@@ -148,7 +259,16 @@ namespace Game.Rendering.Editor
             importer.alphaSource = TextureImporterAlphaSource.None;
             importer.textureCompression = TextureImporterCompression.Uncompressed;
             importer.npotScale = TextureImporterNPOTScale.None;
-            importer.isReadable = false;
+            importer.isReadable = readable;
+            if (singleChannel)
+            {
+                // singleChannelComponent is only exposed on TextureImporterSettings. Read after the
+                // properties above so SetTextureSettings writes them back unchanged.
+                var settings = new TextureImporterSettings();
+                importer.ReadTextureSettings(settings);
+                settings.singleChannelComponent = TextureImporterSingleChannelComponent.Red;
+                importer.SetTextureSettings(settings);
+            }
             importer.SaveAndReimport();
         }
 

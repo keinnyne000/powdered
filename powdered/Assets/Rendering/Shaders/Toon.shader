@@ -4,6 +4,10 @@
 //    8x8 UV cell the mesh's UVs fall in (top-left cell = palette top-left pixel).
 //  - Main light terminator + shadow map are banded and stitched (see ToonLighting.hlsl);
 //    _StitchSize scales this material's stitch sprites.
+//  - Optional detail decals (_TOON_DETAIL): grayscale masks from _ToonDetailArray,
+//    scattered by a world-space hash (decals may overlap), filtered per palette
+//    entry by _ToonDetailMap (5 slice bits + 3 scale-level bits), and lerped
+//    into albedo with _DetailColor.
 //  - Emissive materials render unshaded at HDR intensity and are flagged in the
 //    ToonID buffer so the outline pass draws no lines on them.
 // Global look parameters (shadow tint, stitch texture, ...) are set by ToonRendererFeature.
@@ -17,6 +21,14 @@ Shader "Powdered/Toon"
         _EmissionIntensity("Emission Intensity", Float) = 3
         [Toggle] _UseEmissionColor("Use Emission Color Override", Float) = 0
         [HDR] _EmissionColor("Emission Color Override", Color) = (1, 1, 1, 1)
+        [HideInInspector][NoScaleOffset] _ToonDetailArray("Detail Masks", 2DArray) = "" {}
+        [HideInInspector][NoScaleOffset] _ToonDetailMap("Detail Map", 2D) = "black" {}
+        [Toggle(_TOON_DETAIL)] _Detail("Detail", Float) = 0
+        _DetailFrequency("Detail Frequency", Range(0, 1)) = 0.3
+        _DetailScaleMin("Detail Scale Min (level 0)", Float) = 0.5
+        _DetailScaleMax("Detail Scale Max (level 7)", Float) = 4
+        _DetailColor("Detail Color (A = Strength)", Color) = (0, 0, 0, 0.5)
+        _DetailSeed("Detail Seed", Float) = 0
     }
 
     SubShader
@@ -43,6 +55,7 @@ Shader "Powdered/Toon"
             #pragma fragment ToonForwardFrag
 
             #pragma shader_feature_local _TOON_EMISSIVE
+            #pragma shader_feature_local_fragment _TOON_DETAIL
 
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS

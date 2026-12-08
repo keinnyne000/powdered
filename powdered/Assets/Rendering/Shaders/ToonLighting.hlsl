@@ -72,6 +72,12 @@ half4 ToonForwardFrag(ToonVaryings input) : SV_Target
 #else
     float3 normalWS = normalize(input.normalWS);
 
+    #if defined(_TOON_DETAIL)
+        // Applied to albedo so decals receive the same banded lighting as the surface.
+        half detail = ToonDetailMask(input.positionWS, normalWS, input.uv);
+        albedo = lerp(albedo, _DetailColor.rgb, saturate(detail * _DetailColor.a));
+    #endif
+
     // LIGHT_LOOP_BEGIN (cluster/Forward+) expects a variable named inputData.
     InputData inputData = (InputData)0;
     inputData.positionWS = input.positionWS;

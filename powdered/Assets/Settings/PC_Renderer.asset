@@ -77,7 +77,6 @@ MonoBehaviour:
     stitchColor: {r: 0.08, g: 0.06, b: 0.1, a: 0.85}
     stitchScale: 4
     stitchTriplanarSharpness: 8
-    noiseStrength: 1
     outlinesEnabled: 1
     inkColor: {r: 0.05, g: 0.04, b: 0.06, a: 1}
     widthPx: 1.5
