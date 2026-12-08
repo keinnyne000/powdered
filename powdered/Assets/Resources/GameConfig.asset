@@ -91,8 +91,8 @@ MonoBehaviour:
   muffledVolume: 0.4
   muffledDistortion: 0.2
   muffleBlendSpeed: 4
-  healthRegenDelay: 3
-  healthRegenPerSecond: 25
+  damageFlashDuration: 0.4
+  damageFlashMaxOpacity: 0.6
   maxWalkSpeed: 5.5
   groundAcceleration: 70
   groundDeceleration: 60
@@ -113,3 +113,20 @@ MonoBehaviour:
   sunStepInterval: 0.5
   sunStepDegrees: 23
   sunTumbleAxis: {x: 0.3, y: 1, z: 0.5}
+  cloudMaterial: {fileID: -3881029290723254123, guid: 46c19a35e31e94c4b82416888ca9f5d5, type: 2}
+  cloudPaletteIndices: 00000000
+  cloudCount: 40
+  cloudPuffCountRange: {x: 4, y: 8}
+  cloudPuffRadiusRange: {x: 0.75, y: 2}
+  cloudPuffSpread: {x: 3, y: 1, z: 2}
+  cloudBottomY: -0.15
+  cloudPuffSubdivisions: 0
+  cloudStepInterval: 0.25
+  cloudBillowAmount: 0.2
+  cloudBillowDrift: 0.05
+  cloudBillowSpeed: 0.3
+  cloudAltitudeRange: {x: 600, y: 850}
+  cloudLaneRange: {x: -60, y: 60}
+  cloudScaleRange: {x: 30, y: 60}
+  cloudDriftRange: {x: 0.5, y: 2}
+  cloudDriftJitter: 0.211

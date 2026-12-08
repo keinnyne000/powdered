@@ -106,6 +106,39 @@ namespace Game.Core
         [SerializeField] private float sunStepDegrees = 23f;
         [Tooltip("World axis the sun tumbles around; tilted so each snap shows a new silhouette")]
         [SerializeField] private Vector3 sunTumbleAxis = new Vector3(0.3f, 1f, 0.5f);
+        [Tooltip("Toon palette material for the procedural clouds. Its palette must have no detail textures (world-space decals would slide on moving clouds)")]
+        [SerializeField] private Material cloudMaterial;
+        [Tooltip("Palette entries (0 = top-left) puffs cycle through. Two near-identical whites make ID-edge lines between puffs")]
+        [SerializeField] private int[] cloudPaletteIndices = { 0 };
+        [SerializeField, Min(0)] private int cloudCount = 12;
+        [Tooltip("Min/max puffs per cloud (inclusive)")]
+        [SerializeField] private Vector2Int cloudPuffCountRange = new Vector2Int(4, 8);
+        [Tooltip("Min/max puff radius in unit space; the core puff gets the max, outer puffs shrink toward the min")]
+        [SerializeField] private Vector2 cloudPuffRadiusRange = new Vector2(0.25f, 0.6f);
+        [Tooltip("Half-extents (unit space) of the ellipsoid puff centres are placed in")]
+        [SerializeField] private Vector3 cloudPuffSpread = new Vector3(1.2f, 0.25f, 0.6f);
+        [Tooltip("Vertices below this height (unit space) are clamped up to it, giving a flat base")]
+        [SerializeField] private float cloudBottomY = -0.15f;
+        [Tooltip("Icosphere subdivisions per puff: 0 = 20 triangles, 1 = 80, 2 = 320")]
+        [SerializeField, Range(0, 2)] private int cloudPuffSubdivisions = 1;
+        [Tooltip("Seconds between each cloud's billow rebuilds (stop-motion rate)")]
+        [SerializeField, Min(0.01f)] private float cloudStepInterval = 0.25f;
+        [Tooltip("Puff radius change, as a fraction of its base radius. 0 = static shapes")]
+        [SerializeField, Min(0f)] private float cloudBillowAmount = 0.15f;
+        [Tooltip("Puff centre wander (unit space)")]
+        [SerializeField, Min(0f)] private float cloudBillowDrift = 0.05f;
+        [Tooltip("Noise frequency over billow time")]
+        [SerializeField, Min(0f)] private float cloudBillowSpeed = 0.3f;
+        [Tooltip("Min/max cloud altitude: distance from the camera. Higher = farther and faster. Keep max below sun distance (clouds pass in front of the sun) and the camera far plane")]
+        [SerializeField] private Vector2 cloudAltitudeRange = new Vector2(600f, 850f);
+        [Tooltip("Min/max degrees each cloud's horizon-to-horizon arc (around world Z) is tilted toward +Z/-Z")]
+        [SerializeField] private Vector2 cloudLaneRange = new Vector2(-60f, 60f);
+        [Tooltip("Min/max uniform scale from the unit-space generated cloud to world size")]
+        [SerializeField] private Vector2 cloudScaleRange = new Vector2(30f, 60f);
+        [Tooltip("Drift speed (degrees of arc per second) at the lowest -> highest altitude")]
+        [SerializeField] private Vector2 cloudDriftRange = new Vector2(0.3f, 0.8f);
+        [Tooltip("Random +/- fraction applied to the altitude-mapped speed so clouds at the same height don't move in lockstep")]
+        [SerializeField, Range(0f, 1f)] private float cloudDriftJitter = 0.1f;
 
 
         // This pattern exposes a read only method to get each field
@@ -136,6 +169,23 @@ namespace Game.Core
         public float SunStepInterval => sunStepInterval;
         public float SunStepDegrees => sunStepDegrees;
         public Vector3 SunTumbleAxis => sunTumbleAxis;
+        public Material CloudMaterial => cloudMaterial;
+        public int[] CloudPaletteIndices => cloudPaletteIndices;
+        public int CloudCount => cloudCount;
+        public Vector2Int CloudPuffCountRange => cloudPuffCountRange;
+        public Vector2 CloudPuffRadiusRange => cloudPuffRadiusRange;
+        public Vector3 CloudPuffSpread => cloudPuffSpread;
+        public float CloudBottomY => cloudBottomY;
+        public int CloudPuffSubdivisions => cloudPuffSubdivisions;
+        public float CloudStepInterval => cloudStepInterval;
+        public float CloudBillowAmount => cloudBillowAmount;
+        public float CloudBillowDrift => cloudBillowDrift;
+        public float CloudBillowSpeed => cloudBillowSpeed;
+        public Vector2 CloudAltitudeRange => cloudAltitudeRange;
+        public Vector2 CloudLaneRange => cloudLaneRange;
+        public Vector2 CloudScaleRange => cloudScaleRange;
+        public Vector2 CloudDriftRange => cloudDriftRange;
+        public float CloudDriftJitter => cloudDriftJitter;
 
 
 

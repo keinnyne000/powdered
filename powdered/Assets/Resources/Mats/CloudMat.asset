@@ -1,0 +1,572 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!28 &-4660655034205423339
+Texture2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: CloudMat_Palette
+  m_ImageContentsHash:
+    serializedVersion: 2
+    Hash: 00000000000000000000000000000000
+  m_IsAlphaChannelOptional: 0
+  serializedVersion: 4
+  m_Width: 8
+  m_Height: 8
+  m_CompleteImageSize: 256
+  m_MipsStripped: 0
+  m_TextureFormat: 4
+  m_MipCount: 1
+  m_IsReadable: 1
+  m_IsPreProcessed: 0
+  m_IgnoreMipmapLimit: 1
+  m_MipmapLimitGroupName: 
+  m_StreamingMipmaps: 0
+  m_StreamingMipmapsPriority: 0
+  m_VTOnly: 0
+  m_AlphaIsTransparency: 0
+  m_ImageCount: 1
+  m_TextureDimension: 2
+  m_TextureSettings:
+    serializedVersion: 2
+    m_FilterMode: 0
+    m_Aniso: 1
+    m_MipBias: 0
+    m_WrapU: 1
+    m_WrapV: 1
+    m_WrapW: 1
+  m_LightmapFormat: 0
+  m_ColorSpace: 1
+  m_PlatformBlob: 
+  image data: 256
+  _typelessdata: 000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ff000000ffffffffff000000ff000000ff000000ff000000ff000000ff000000ff000000ff
+  m_StreamData:
+    serializedVersion: 2
+    offset: 0
+    size: 0
+    path: 
+--- !u!21 &-3881029290723254123
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: CloudMat_Material
+  m_Shader: {fileID: 4800000, guid: 098a6c612af7457286f66f13b2422d98, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _ToonDetailArray:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _ToonDetailMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _ToonPalette:
+        m_Texture: {fileID: -4660655034205423339}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _Detail: 0
+    - _DetailFrequency: 0.3
+    - _DetailScaleMax: 4
+    - _DetailScaleMin: 0.5
+    - _DetailSeed: 0
+    - _EmissionIntensity: 3
+    - _Emissive: 0
+    - _StitchSize: 1
+    - _UseEmissionColor: 0
+    m_Colors:
+    - _DetailColor: {r: 0, g: 0, b: 0, a: 0.5}
+    - _EmissionColor: {r: 1, g: 1, b: 1, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 515e38899d1f0024aa75c4f260ba12c4, type: 3}
+  m_Name: CloudMat
+  m_EditorClassIdentifier: Game.Rendering::Game.Rendering.ToonPaletteData
+  colors:
+  - {r: 1, g: 1, b: 1, a: 0}
+  - {r: 0, g: 0, b: 0, a: 0}
+  - {r: 0, g: 0, b: 0, a: 0}
+  - {r: 0, g: 0, b: 0, a: 0}
+  - {r: 0, g: 0, b: 0, a: 0}
+  - {r: 0, g: 0, b: 0, a: 0}
+  - {r: 0, g: 0, b: 0, a: 0}
+  - {r: 0, g: 0, b: 0, a: 0}
+  - {r: 0, g: 0, b: 0, a: 0}
+  - {r: 0, g: 0, b: 0, a: 0}
+  - {r: 0, g: 0, b: 0, a: 0}
+  - {r: 0, g: 0, b: 0, a: 0}
+  - {r: 0, g: 0, b: 0, a: 0}
+  - {r: 0, g: 0, b: 0, a: 0}
+  - {r: 0, g: 0, b: 0, a: 0}
+  - {r: 0, g: 0, b: 0, a: 0}
+  - {r: 0, g: 0, b: 0, a: 0}
+  - {r: 0, g: 0, b: 0, a: 0}
+  - {r: 0, g: 0, b: 0, a: 0}
+  - {r: 0, g: 0, b: 0, a: 0}
+  - {r: 0, g: 0, b: 0, a: 0}
+  - {r: 0, g: 0, b: 0, a: 0}
+  - {r: 0, g: 0, b: 0, a: 0}
+  - {r: 0, g: 0, b: 0, a: 0}
+  - {r: 0, g: 0, b: 0, a: 0}
+  - {r: 0, g: 0, b: 0, a: 0}
+  - {r: 0, g: 0, b: 0, a: 0}
+  - {r: 0, g: 0, b: 0, a: 0}
+  - {r: 0, g: 0, b: 0, a: 0}
+  - {r: 0, g: 0, b: 0, a: 0}
+  - {r: 0, g: 0, b: 0, a: 0}
+  - {r: 0, g: 0, b: 0, a: 0}
+  - {r: 0, g: 0, b: 0, a: 0}
+  - {r: 0, g: 0, b: 0, a: 0}
+  - {r: 0, g: 0, b: 0, a: 0}
+  - {r: 0, g: 0, b: 0, a: 0}
+  - {r: 0, g: 0, b: 0, a: 0}
+  - {r: 0, g: 0, b: 0, a: 0}
+  - {r: 0, g: 0, b: 0, a: 0}
+  - {r: 0, g: 0, b: 0, a: 0}
+  - {r: 0, g: 0, b: 0, a: 0}
+  - {r: 0, g: 0, b: 0, a: 0}
+  - {r: 0, g: 0, b: 0, a: 0}
+  - {r: 0, g: 0, b: 0, a: 0}
+  - {r: 0, g: 0, b: 0, a: 0}
+  - {r: 0, g: 0, b: 0, a: 0}
+  - {r: 0, g: 0, b: 0, a: 0}
+  - {r: 0, g: 0, b: 0, a: 0}
+  - {r: 0, g: 0, b: 0, a: 0}
+  - {r: 0, g: 0, b: 0, a: 0}
+  - {r: 0, g: 0, b: 0, a: 0}
+  - {r: 0, g: 0, b: 0, a: 0}
+  - {r: 0, g: 0, b: 0, a: 0}
+  - {r: 0, g: 0, b: 0, a: 0}
+  - {r: 0, g: 0, b: 0, a: 0}
+  - {r: 0, g: 0, b: 0, a: 0}
+  - {r: 0, g: 0, b: 0, a: 0}
+  - {r: 0, g: 0, b: 0, a: 0}
+  - {r: 0, g: 0, b: 0, a: 0}
+  - {r: 0, g: 0, b: 0, a: 0}
+  - {r: 0, g: 0, b: 0, a: 0}
+  - {r: 0, g: 0, b: 0, a: 0}
+  - {r: 0, g: 0, b: 0, a: 0}
+  - {r: 0, g: 0, b: 0, a: 0}
+  emissive: 0
+  emissionIntensity: 3
+  useEmissionColor: 0
+  emissionColor: {r: 1, g: 1, b: 1, a: 1}
+  stitchSize: 1
+  detailTextures: []
+  detailEntries:
+  - texture0: 0
+    texture1: 0
+    texture2: 0
+    texture3: 0
+    texture4: 0
+    scaleLevel: 0
+  - texture0: 0
+    texture1: 0
+    texture2: 0
+    texture3: 0
+    texture4: 0
+    scaleLevel: 0
+  - texture0: 0
+    texture1: 0
+    texture2: 0
+    texture3: 0
+    texture4: 0
+    scaleLevel: 0
+  - texture0: 0
+    texture1: 0
+    texture2: 0
+    texture3: 0
+    texture4: 0
+    scaleLevel: 0
+  - texture0: 0
+    texture1: 0
+    texture2: 0
+    texture3: 0
+    texture4: 0
+    scaleLevel: 0
+  - texture0: 0
+    texture1: 0
+    texture2: 0
+    texture3: 0
+    texture4: 0
+    scaleLevel: 0
+  - texture0: 0
+    texture1: 0
+    texture2: 0
+    texture3: 0
+    texture4: 0
+    scaleLevel: 0
+  - texture0: 0
+    texture1: 0
+    texture2: 0
+    texture3: 0
+    texture4: 0
+    scaleLevel: 0
+  - texture0: 0
+    texture1: 0
+    texture2: 0
+    texture3: 0
+    texture4: 0
+    scaleLevel: 0
+  - texture0: 0
+    texture1: 0
+    texture2: 0
+    texture3: 0
+    texture4: 0
+    scaleLevel: 0
+  - texture0: 0
+    texture1: 0
+    texture2: 0
+    texture3: 0
+    texture4: 0
+    scaleLevel: 0
+  - texture0: 0
+    texture1: 0
+    texture2: 0
+    texture3: 0
+    texture4: 0
+    scaleLevel: 0
+  - texture0: 0
+    texture1: 0
+    texture2: 0
+    texture3: 0
+    texture4: 0
+    scaleLevel: 0
+  - texture0: 0
+    texture1: 0
+    texture2: 0
+    texture3: 0
+    texture4: 0
+    scaleLevel: 0
+  - texture0: 0
+    texture1: 0
+    texture2: 0
+    texture3: 0
+    texture4: 0
+    scaleLevel: 0
+  - texture0: 0
+    texture1: 0
+    texture2: 0
+    texture3: 0
+    texture4: 0
+    scaleLevel: 0
+  - texture0: 0
+    texture1: 0
+    texture2: 0
+    texture3: 0
+    texture4: 0
+    scaleLevel: 0
+  - texture0: 0
+    texture1: 0
+    texture2: 0
+    texture3: 0
+    texture4: 0
+    scaleLevel: 0
+  - texture0: 0
+    texture1: 0
+    texture2: 0
+    texture3: 0
+    texture4: 0
+    scaleLevel: 0
+  - texture0: 0
+    texture1: 0
+    texture2: 0
+    texture3: 0
+    texture4: 0
+    scaleLevel: 0
+  - texture0: 0
+    texture1: 0
+    texture2: 0
+    texture3: 0
+    texture4: 0
+    scaleLevel: 0
+  - texture0: 0
+    texture1: 0
+    texture2: 0
+    texture3: 0
+    texture4: 0
+    scaleLevel: 0
+  - texture0: 0
+    texture1: 0
+    texture2: 0
+    texture3: 0
+    texture4: 0
+    scaleLevel: 0
+  - texture0: 0
+    texture1: 0
+    texture2: 0
+    texture3: 0
+    texture4: 0
+    scaleLevel: 0
+  - texture0: 0
+    texture1: 0
+    texture2: 0
+    texture3: 0
+    texture4: 0
+    scaleLevel: 0
+  - texture0: 0
+    texture1: 0
+    texture2: 0
+    texture3: 0
+    texture4: 0
+    scaleLevel: 0
+  - texture0: 0
+    texture1: 0
+    texture2: 0
+    texture3: 0
+    texture4: 0
+    scaleLevel: 0
+  - texture0: 0
+    texture1: 0
+    texture2: 0
+    texture3: 0
+    texture4: 0
+    scaleLevel: 0
+  - texture0: 0
+    texture1: 0
+    texture2: 0
+    texture3: 0
+    texture4: 0
+    scaleLevel: 0
+  - texture0: 0
+    texture1: 0
+    texture2: 0
+    texture3: 0
+    texture4: 0
+    scaleLevel: 0
+  - texture0: 0
+    texture1: 0
+    texture2: 0
+    texture3: 0
+    texture4: 0
+    scaleLevel: 0
+  - texture0: 0
+    texture1: 0
+    texture2: 0
+    texture3: 0
+    texture4: 0
+    scaleLevel: 0
+  - texture0: 0
+    texture1: 0
+    texture2: 0
+    texture3: 0
+    texture4: 0
+    scaleLevel: 0
+  - texture0: 0
+    texture1: 0
+    texture2: 0
+    texture3: 0
+    texture4: 0
+    scaleLevel: 0
+  - texture0: 0
+    texture1: 0
+    texture2: 0
+    texture3: 0
+    texture4: 0
+    scaleLevel: 0
+  - texture0: 0
+    texture1: 0
+    texture2: 0
+    texture3: 0
+    texture4: 0
+    scaleLevel: 0
+  - texture0: 0
+    texture1: 0
+    texture2: 0
+    texture3: 0
+    texture4: 0
+    scaleLevel: 0
+  - texture0: 0
+    texture1: 0
+    texture2: 0
+    texture3: 0
+    texture4: 0
+    scaleLevel: 0
+  - texture0: 0
+    texture1: 0
+    texture2: 0
+    texture3: 0
+    texture4: 0
+    scaleLevel: 0
+  - texture0: 0
+    texture1: 0
+    texture2: 0
+    texture3: 0
+    texture4: 0
+    scaleLevel: 0
+  - texture0: 0
+    texture1: 0
+    texture2: 0
+    texture3: 0
+    texture4: 0
+    scaleLevel: 0
+  - texture0: 0
+    texture1: 0
+    texture2: 0
+    texture3: 0
+    texture4: 0
+    scaleLevel: 0
+  - texture0: 0
+    texture1: 0
+    texture2: 0
+    texture3: 0
+    texture4: 0
+    scaleLevel: 0
+  - texture0: 0
+    texture1: 0
+    texture2: 0
+    texture3: 0
+    texture4: 0
+    scaleLevel: 0
+  - texture0: 0
+    texture1: 0
+    texture2: 0
+    texture3: 0
+    texture4: 0
+    scaleLevel: 0
+  - texture0: 0
+    texture1: 0
+    texture2: 0
+    texture3: 0
+    texture4: 0
+    scaleLevel: 0
+  - texture0: 0
+    texture1: 0
+    texture2: 0
+    texture3: 0
+    texture4: 0
+    scaleLevel: 0
+  - texture0: 0
+    texture1: 0
+    texture2: 0
+    texture3: 0
+    texture4: 0
+    scaleLevel: 0
+  - texture0: 0
+    texture1: 0
+    texture2: 0
+    texture3: 0
+    texture4: 0
+    scaleLevel: 0
+  - texture0: 0
+    texture1: 0
+    texture2: 0
+    texture3: 0
+    texture4: 0
+    scaleLevel: 0
+  - texture0: 0
+    texture1: 0
+    texture2: 0
+    texture3: 0
+    texture4: 0
+    scaleLevel: 0
+  - texture0: 0
+    texture1: 0
+    texture2: 0
+    texture3: 0
+    texture4: 0
+    scaleLevel: 0
+  - texture0: 0
+    texture1: 0
+    texture2: 0
+    texture3: 0
+    texture4: 0
+    scaleLevel: 0
+  - texture0: 0
+    texture1: 0
+    texture2: 0
+    texture3: 0
+    texture4: 0
+    scaleLevel: 0
+  - texture0: 0
+    texture1: 0
+    texture2: 0
+    texture3: 0
+    texture4: 0
+    scaleLevel: 0
+  - texture0: 0
+    texture1: 0
+    texture2: 0
+    texture3: 0
+    texture4: 0
+    scaleLevel: 0
+  - texture0: 0
+    texture1: 0
+    texture2: 0
+    texture3: 0
+    texture4: 0
+    scaleLevel: 0
+  - texture0: 0
+    texture1: 0
+    texture2: 0
+    texture3: 0
+    texture4: 0
+    scaleLevel: 0
+  - texture0: 0
+    texture1: 0
+    texture2: 0
+    texture3: 0
+    texture4: 0
+    scaleLevel: 0
+  - texture0: 0
+    texture1: 0
+    texture2: 0
+    texture3: 0
+    texture4: 0
+    scaleLevel: 0
+  - texture0: 0
+    texture1: 0
+    texture2: 0
+    texture3: 0
+    texture4: 0
+    scaleLevel: 0
+  - texture0: 0
+    texture1: 0
+    texture2: 0
+    texture3: 0
+    texture4: 0
+    scaleLevel: 0
+  - texture0: 0
+    texture1: 0
+    texture2: 0
+    texture3: 0
+    texture4: 0
+    scaleLevel: 0
+  - texture0: 0
+    texture1: 0
+    texture2: 0
+    texture3: 0
+    texture4: 0
+    scaleLevel: 0
+  detailFrequency: 0.3
+  detailScaleMin: 0.5
+  detailScaleMax: 4
+  detailColor: {r: 0, g: 0, b: 0, a: 0.5}
+  detailSeed: 0
