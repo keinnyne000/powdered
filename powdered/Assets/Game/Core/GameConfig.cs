@@ -61,6 +61,10 @@ namespace Game.Core
         [Tooltip("Adaptive looping layers + wave stingers. Shares MusicVolume and the music muffle. Optional")]
         [SerializeField] private AmbientDefinition ambient;
 
+        [Header("Crowd")]
+        [Tooltip("Camera flashes and confetti in the stands, driven by ambient intensity. Optional")]
+        [SerializeField] private CrowdDefinition crowd;
+
         [Header("Damage Flash")]
         [Tooltip("Seconds for the red edge flash to fade out after the player takes damage")]
         [SerializeField, Min(0.01f)] private float damageFlashDuration = 0.4f;
@@ -217,6 +221,9 @@ namespace Game.Core
         public float MuffledDistortion => muffledDistortion;
         public float MuffleBlendSpeed => muffleBlendSpeed;
         public AmbientDefinition Ambient => ambient;
+
+        // Crowd
+        public CrowdDefinition Crowd => crowd;
 
     }
 

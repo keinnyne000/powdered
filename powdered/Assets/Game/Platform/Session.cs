@@ -77,7 +77,9 @@ namespace Game.Platform
             app.Register(new AudioSystem(State, new AudioState()));
             var musicState = new MusicState();
             app.Register(new MusicSystem(State, config, musicState));
-            app.Register(new AmbientSystem(State, config, musicState, new AmbientState())); // after MusicSystem: reads its Muffle
+            var ambientState = new AmbientState();
+            app.Register(new AmbientSystem(State, config, musicState, ambientState)); // after MusicSystem: reads its Muffle
+            app.Register(new CrowdVfxSystem(State, config, ambientState, new CrowdState())); // after AmbientSystem: reads its Smoothed
             app.Register(new SkySystem(config, new SkyState()));
         }
 

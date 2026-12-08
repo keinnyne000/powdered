@@ -35,6 +35,8 @@ namespace Game.Core.Vfx
         public readonly float[] Age;
         public readonly float[] Lifetime;
         public readonly float[] Size;
+        /// <summary>Sampled from VfxDefinition.startColor on spawn</summary>
+        public readonly Color[] StartColor;
 
         public int Capacity => Position.Length;
 
@@ -50,6 +52,7 @@ namespace Game.Core.Vfx
             Age = new float[n];
             Lifetime = new float[n];
             Size = new float[n];
+            StartColor = new Color[n];
         }
     }
 

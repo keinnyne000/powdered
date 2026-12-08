@@ -18,6 +18,14 @@ namespace Game.Core.Vfx
         Fps,
     }
 
+    /// <summary>A circle around the request's forward axis: Radius from the axis, Height along it</summary>
+    [System.Serializable]
+    public struct VfxSpawnEdge
+    {
+        public float radius;
+        public float height;
+    }
+
     /// <summary>
     /// Data describing one particle effect. Read by VfxSystem; holds no behaviour.
     /// Ranges (Vector2) are (min, max), picked uniformly per particle.
@@ -53,9 +61,12 @@ namespace Game.Core.Vfx
         public Vector2 speed = new(2f, 5f);
         [Tooltip("Half-angle in degrees around the request's forward. 180 = full sphere")]
         [Range(0f, 180f)] public float coneAngle = 30f;
-        [Tooltip("Spawn on a ring of this radius, perpendicular to the request's forward. 0 = single point")]
-        public float spawnRadius;
-        [Tooltip("Velocity toward the ring's centre, added at spawn. Negative pushes outward. Needs Spawn Radius > 0")]
+        [Tooltip("Spawn area is the band between Inner and Outer Edge: circles around the request's forward axis, " +
+                 "Height along forward. Both zero = point; equal = ring; inner radius 0 = disc/cone")]
+        public VfxSpawnEdge innerEdge;
+        [Tooltip("See Inner Edge")]
+        public VfxSpawnEdge outerEdge;
+        [Tooltip("Velocity toward the axis, added at spawn. Negative pushes outward. Ignored when the spawn area is a point")]
         public float inwardSpeed;
         public Vector3 gravity = new(0f, -9.81f, 0f);
         [Tooltip("Fraction of velocity lost per second")]
@@ -73,5 +84,7 @@ namespace Game.Core.Vfx
         public float emissionIntensity = 3f;
         [Tooltip("Multiplies the texture. Alpha takes part in the alpha clip")]
         public Gradient tintOverLife = new();
+        [Tooltip("Sampled at a random point per particle on spawn; multiplies Tint Over Life. White = no change")]
+        public Gradient startColor = new();
     }
 }

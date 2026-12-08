@@ -92,6 +92,7 @@ MonoBehaviour:
   muffledDistortion: 0.2
   muffleBlendSpeed: 4
   ambient: {fileID: 11400000, guid: e79f071acf67ec14a90ba575310edf82, type: 2}
+  crowd: {fileID: 11400000, guid: f4269fbe3f9d52c49be338ac01973008, type: 2}
   damageFlashDuration: 0.4
   damageFlashMaxOpacity: 0.6
   maxWalkSpeed: 5.5

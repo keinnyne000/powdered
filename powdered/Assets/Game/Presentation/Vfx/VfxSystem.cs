@@ -145,20 +145,40 @@ namespace Game.Presentation.Vfx
             int i = pool.Count++;
             pool.Position[i] = position;
             pool.Velocity[i] = ConeDirection(rotation, def.coneAngle) * Random.Range(def.speed.x, def.speed.y);
-            if (def.spawnRadius > 0f)
-            {
-                // Ring perpendicular to rotation's forward; inwardSpeed pulls toward its centre
-                float phi = Random.value * 2f * Mathf.PI;
-                Vector3 radial = rotation * new Vector3(Mathf.Cos(phi), Mathf.Sin(phi), 0f);
-                pool.Position[i] += radial * def.spawnRadius;
-                pool.Velocity[i] -= radial * def.inwardSpeed;
-            }
+            SpawnOffset(def.innerEdge, def.outerEdge, rotation, def.inwardSpeed,
+                ref pool.Position[i], ref pool.Velocity[i]);
             pool.Axis[i] = Random.onUnitSphere;
             pool.Rotation[i] = Random.Range(def.startRotation.x, def.startRotation.y);
             pool.AngularSpeed[i] = Random.Range(def.angularSpeed.x, def.angularSpeed.y);
             pool.Age[i] = 0f;
             pool.Lifetime[i] = Mathf.Max(1e-3f, Random.Range(def.lifetime.x, def.lifetime.y));
             pool.Size[i] = Random.Range(def.startSize.x, def.startSize.y);
+            pool.StartColor[i] = def.startColor.Evaluate(Random.value);
+        }
+
+        // Uniform point (by area) on the band between the two edge circles, around rotation's forward axis.
+        // Radius and height share one t, so a sloped band is a cone frustum (stadium stands).
+        static void SpawnOffset(VfxSpawnEdge inner, VfxSpawnEdge outer, Quaternion rotation, float inwardSpeed,
+            ref Vector3 position, ref Vector3 velocity)
+        {
+            float r0 = inner.radius, r1 = outer.radius;
+            float u = Random.value;
+            float t = u;
+            float r = r0;
+            if (!Mathf.Approximately(r0, r1))
+            {
+                // Circumference grows with radius, so pick r by area (sqrt of lerped r²) instead of linearly
+                r = Mathf.Sqrt(Mathf.Lerp(r0 * r0, r1 * r1, u));
+                t = (r - r0) / (r1 - r0);
+            }
+
+            float phi = Random.value * 2f * Mathf.PI;
+            Vector3 radial = rotation * new Vector3(Mathf.Cos(phi), Mathf.Sin(phi), 0f);
+            position += radial * r + rotation * Vector3.forward * Mathf.Lerp(inner.height, outer.height, t);
+
+            // A point has no meaningful radial direction
+            if (r0 > 0f || r1 > 0f)
+                velocity -= radial * inwardSpeed;
         }
 
         // Uniform direction inside a cone of the given half-angle around rotation's forward
@@ -206,6 +226,7 @@ namespace Game.Presentation.Vfx
             pool.Age[i] = pool.Age[last];
             pool.Lifetime[i] = pool.Lifetime[last];
             pool.Size[i] = pool.Size[last];
+            pool.StartColor[i] = pool.StartColor[last];
         }
 
         void Draw(ParticlePool pool, Camera cam)
@@ -241,7 +262,7 @@ namespace Game.Presentation.Vfx
 
                     _emission[b] = def.emissionOverLife.Evaluate(t) * def.emissionIntensity;
                     // Gradient colors are authored in sRGB; the project renders in linear
-                    _tint[b] = def.tintOverLife.Evaluate(t).linear;
+                    _tint[b] = (def.tintOverLife.Evaluate(t) * pool.StartColor[i]).linear;
 
                     int frame = def.flipbookMode == VfxFlipbookMode.OverLifetime
                         ? Mathf.Min(frames - 1, (int)(t * frames))
