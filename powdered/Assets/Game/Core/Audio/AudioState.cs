@@ -9,7 +9,7 @@ namespace Game.Core.Audio
     public sealed class AudioState
     {
         /// <summary>Pooled sources; grown by AudioSystem when every source is busy</summary>
-        public readonly List<AudioSource> Sources = new();
+        public readonly List<FilteredSource> Sources = new();
 
         /// <summary>Definitions already warned about, so each bad definition logs once</summary>
         public readonly HashSet<AudioDefinition> Warned = new();

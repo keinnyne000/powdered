@@ -16,5 +16,11 @@ namespace Game.Core.Audio
         [Min(0f)] public float startOffset;
         [Tooltip("Seconds cut from the end of the clip")]
         [Min(0f)] public float endOffset;
+        [Tooltip("Low-pass cutoff (Hz). 22000 = off")]
+        [Range(AudioPlayback.MinCutoff, AudioPlayback.MaxCutoff)] public float lowPassCutoff = AudioPlayback.MaxCutoff;
+        [Tooltip("High-pass cutoff (Hz). 10 = off")]
+        [Range(AudioPlayback.MinCutoff, AudioPlayback.MaxCutoff)] public float highPassCutoff = AudioPlayback.MinCutoff;
+        [Tooltip("Reverb room preset. Off = no reverb. Applied before the low/high pass, so muffling also dulls the tail")]
+        public AudioReverbPreset reverbPreset = AudioReverbPreset.Off;
     }
 }

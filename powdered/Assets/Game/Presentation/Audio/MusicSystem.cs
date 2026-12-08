@@ -36,7 +36,11 @@ namespace Game.Presentation.Audio
             _music.Source.loop = true;
             _music.Source.clip = track.clip;
             _music.Source.pitch = Mathf.Max(0.01f, track.pitch);
+            _music.Reverb = go.AddComponent<AudioReverbFilter>(); // added first: component order = DSP order
+            _music.Reverb.reverbPreset = track.reverbPreset;
+            _music.Reverb.enabled = track.reverbPreset != AudioReverbPreset.Off;
             _music.LowPass = go.AddComponent<AudioLowPassFilter>();
+            _music.HighPass = go.AddComponent<AudioHighPassFilter>();
             _music.Distortion = go.AddComponent<AudioDistortionFilter>();
 
             Apply();
@@ -56,11 +60,13 @@ namespace Game.Presentation.Audio
         void Apply()
         {
             float muffle = _music.Muffle;
-            // Lerp the cutoff in log space so the sweep sounds even across octaves
-            float logCutoff = Mathf.Lerp(Mathf.Log(ClearCutoff), Mathf.Log(Mathf.Max(10f, _config.MuffledCutoff)), muffle);
-            _music.LowPass.cutoffFrequency = Mathf.Exp(logCutoff);
+            var track = _config.MusicTrack;
+            float muffleCutoff = AudioPlayback.LogLerpCutoff(ClearCutoff, _config.MuffledCutoff, muffle);
+            _music.LowPass.cutoffFrequency = Mathf.Min(track.lowPassCutoff, muffleCutoff);
+            _music.HighPass.cutoffFrequency = track.highPassCutoff;
+            _music.HighPass.enabled = track.highPassCutoff > AudioPlayback.MinCutoff;
             _music.Distortion.distortionLevel = Mathf.Lerp(0f, _config.MuffledDistortion, muffle);
-            _music.Source.volume = _config.MusicTrack.volume * _state.MusicVolume.Value
+            _music.Source.volume = track.volume * _state.MusicVolume.Value
                                    * Mathf.Lerp(1f, _config.MuffledVolume, muffle);
         }
     }

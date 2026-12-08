@@ -1,7 +1,9 @@
 {
     "name": "Game.Editor",
     "rootNamespace": "",
-    "references": [],
+    "references": [
+        "Game.Core"
+    ],
     "includePlatforms": [
         "Editor"
     ],

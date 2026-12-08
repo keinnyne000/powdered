@@ -75,7 +75,9 @@ namespace Game.Platform
             app.Register(new PauseMenuPresentationSystem(State, commands, pauseRoot));
             app.Register(new VfxSystem(State, new VfxState()));
             app.Register(new AudioSystem(State, new AudioState()));
-            app.Register(new MusicSystem(State, config, new MusicState()));
+            var musicState = new MusicState();
+            app.Register(new MusicSystem(State, config, musicState));
+            app.Register(new AmbientSystem(State, config, musicState, new AmbientState())); // after MusicSystem: reads its Muffle
             app.Register(new SkySystem(config, new SkyState()));
         }
 

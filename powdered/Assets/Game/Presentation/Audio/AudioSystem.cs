@@ -6,7 +6,8 @@ namespace Game.Presentation.Audio
 {
     /// <summary>
     /// Plays every AudioRequest queued this frame on a pooled AudioSource.
-    /// Applies the definition's volume, pitch, and start/end offsets.
+    /// Applies the definition's volume, pitch, start/end offsets and filters (via AudioPlayback).
+    /// Each pooled source lives on its own child GameObject so its filters affect only it.
     /// </summary>
     public sealed class AudioSystem : IPresentationSystem
     {
@@ -39,33 +40,23 @@ namespace Game.Presentation.Audio
             if (def == null || def.clip == null)
                 return;
 
-            AudioClip clip = def.clip;
-            float playLength = clip.length - def.startOffset - def.endOffset;
-            if (playLength <= 0f)
+            if (AudioPlayback.PlayLength(def) <= 0f)
             {
                 if (_audio.Warned.Add(def))
                     Debug.LogWarning($"AudioSystem: '{def.name}' offsets are longer than its clip and will not play", def);
                 return;
             }
 
-            float pitch = Mathf.Max(0.01f, def.pitch);
-            AudioSource source = GetFreeSource();
-            source.clip = clip;
-            source.volume = def.volume;
-            source.pitch = pitch;
-            source.timeSamples = Mathf.Clamp((int)(def.startOffset * clip.frequency), 0, clip.samples - 1);
-            source.Play();
-            source.SetScheduledEndTime(AudioSettings.dspTime + playLength / pitch);
+            AudioPlayback.PlayOnce(GetFreeSource(), def);
         }
 
-        AudioSource GetFreeSource()
+        FilteredSource GetFreeSource()
         {
-            foreach (var source in _audio.Sources)
-                if (!source.isPlaying)
-                    return source;
+            foreach (var voice in _audio.Sources)
+                if (!voice.Source.isPlaying)
+                    return voice;
 
-            var created = _root.AddComponent<AudioSource>();
-            created.playOnAwake = false;
+            var created = AudioPlayback.CreateSource($"Voice {_audio.Sources.Count}", _root.transform);
             _audio.Sources.Add(created);
             return created;
         }
